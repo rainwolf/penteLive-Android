@@ -134,6 +134,15 @@ public final class AuthedHttp {
     }
 
     /**
+     * As {@link #postFormAllowingErrors(String, String)}, but appends no credentials: the cookie
+     * session authenticates, as for /gameServer/tb/game. A 4xx/5xx response is returned (code and
+     * body) instead of thrown, so a JSON error body such as a 409 conflict reaches the caller.
+     */
+    public Reply postFormReturningErrors(String path, String form, int timeoutMs) throws IOException {
+        return send(path, () -> exchangePost(path, form, timeoutMs, true, FORM_TYPE));
+    }
+
+    /**
      * The value of the server-set password2 cookie (the server-encrypted password), logging
      * in first if the store has no login cookies. mobile/json/index.jsp takes it as its
      * password parameter, so the plaintext does not have to be sent again.

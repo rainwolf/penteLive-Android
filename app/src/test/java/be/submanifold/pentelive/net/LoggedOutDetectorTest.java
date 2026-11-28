@@ -58,4 +58,15 @@ public class LoggedOutDetectorTest {
         assertFalse(LoggedOutDetector.isLoggedOut("/gameServer/social", "/gameServer/social",
                 "<html>Error: player not found</html>"));
     }
+
+    @Test public void tbNote_jsonContainingMarkers_isNotLoggedIn() {
+        assertFalse(LoggedOutDetector.isLoggedOut("/gameServer/tb/note", "/gameServer/tb/note",
+                "{\"note\":\"Error: not logged in. Invalid name or password, please try again. name=\\\"login_form\\\"\",\"canEdit\":true,\"updated\":1}"));
+    }
+
+    @Test public void tbNote_loginPage_isLoggedOut() {
+        assertTrue(LoggedOutDetector.isLoggedOut("/gameServer/tb/note", "/gameServer/tb/note",
+                "<form name=\"login_form\" method=\"post\" action=\"/gameServer/index.jsp\">"));
+        assertTrue(LoggedOutDetector.isLoggedOut("/gameServer/tb/note", "/gameServer/mobile/index.jsp", ""));
+    }
 }

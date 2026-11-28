@@ -524,4 +524,27 @@ public class AuthedHttpTest {
         assertEquals(404, reply.code);
         assertTrue(reply.body, reply.body.contains("not_found"));
     }
+
+    @Test public void postFormReturningErrors_returns409Body_withoutCredentials() throws Exception {
+        loggedIn("tok");
+        serve(loginSuccess("tok"), (r, n) -> new MockResponse().setResponseCode(409)
+                .setBody("{\"error\":\"conflict\",\"note\":\"t\",\"canEdit\":true,\"updated\":2}"));
+        AuthedHttp.Reply r = http.postFormReturningErrors("/gameServer/tb/note", "gid=5&note=x&updated=1", 30_000);
+        assertEquals(409, r.code);
+        assertTrue(r.body.contains("\"conflict\""));
+        String sent = data.get(0).getBody().readUtf8();
+        assertEquals("gid=5&note=x&updated=1", sent);
+        assertFalse(sent.contains("password2"));
+    }
+
+    @Test public void postFormReturningErrors_loginPage_reLogsInAndRetriesTheSameForm() throws Exception {
+        loggedIn("old");
+        serve(loginSuccess("new"), (r, loginsSoFar) -> loginsSoFar == 0
+                ? new MockResponse().setResponseCode(200).setBody("<form name=\"login_form\" method=\"post\">")
+                : new MockResponse().setResponseCode(200).setBody("{\"note\":\"x\",\"canEdit\":true,\"updated\":3}"));
+        AuthedHttp.Reply r = http.postFormReturningErrors("/gameServer/tb/note", "gid=5&note=x&updated=", 30_000);
+        assertEquals(200, r.code);
+        assertEquals(2, data.size());
+        assertEquals("gid=5&note=x&updated=", data.get(1).getBody().readUtf8());
+    }
 }
