@@ -34,6 +34,15 @@ public class TbNotesWiringSourceTest {
         assertFalse(s.contains("dispatchKeyEvent"));
     }
 
+    @Test public void inputAnchoredAboveButtonContainerNotAGoneButton() throws Exception {
+        // A GONE anchor button drops the ABOVE rule and the EditText covers Renew.
+        String x = readRes("res/layout/activity_tb_notes.xml");
+        assertTrue(x.contains("android:id=\"@+id/notesButtons\""));
+        assertTrue(x.contains("android:layout_above=\"@id/notesButtons\""));
+        assertFalse(x.contains("android:layout_above=\"@id/notesSaveButton\""));
+        assertFalse(x.contains("android:layout_above=\"@id/notesRenewButton\""));
+    }
+
     @Test public void saveButtonDisabledWhileSaving() throws Exception {
         // The click listener disables Save before it executes the save task.
         String s = read("notes/TbNotesActivity.java");

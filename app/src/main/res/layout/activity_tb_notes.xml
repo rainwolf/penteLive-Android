@@ -42,27 +42,32 @@
         android:textIsSelectable="true"
         android:visibility="gone"/>
 
-    <Button
-        android:id="@+id/notesSaveButton"
+    <FrameLayout
+        android:id="@+id/notesButtons"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_alignParentBottom="true"
-        android:text="@string/notes_save"/>
+        android:layout_alignParentBottom="true">
 
-    <Button
-        android:id="@+id/notesRenewButton"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_alignParentBottom="true"
-        android:text="@string/notes_renew_to_edit"
-        android:visibility="gone"/>
+        <Button
+            android:id="@+id/notesSaveButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/notes_save"/>
+
+        <Button
+            android:id="@+id/notesRenewButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/notes_renew_to_edit"
+            android:visibility="gone"/>
+    </FrameLayout>
 
     <EditText
         android:id="@+id/notesInput"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_below="@id/notesServerText"
-        android:layout_above="@id/notesSaveButton"
+        android:layout_above="@id/notesButtons"
         android:gravity="top"
         android:hint="@string/notes_hint"
         android:importantForAutofill="no"
