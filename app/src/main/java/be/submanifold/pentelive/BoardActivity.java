@@ -1016,4 +1016,8 @@ public class BoardActivity extends AppCompatActivity {
         }
     }
 
+
+    /** Placeholder; filled in by the notes entry point task. */
+    public void probeNotes() {
+    }
 }

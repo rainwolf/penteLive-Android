@@ -737,6 +737,17 @@ public class Game implements Parcelable {
         return 19;
     }
 
+    /** True when {@code me} is non-empty and matches (ignoring case) either player name. */
+    static boolean isSeated(String p1Name, String p2Name, String me) {
+        if (me == null || me.isEmpty()) return false;
+        return (p1Name != null && p1Name.equalsIgnoreCase(me))
+                || (p2Name != null && p2Name.equalsIgnoreCase(me));
+    }
+
+    private boolean mSeated;
+
+    public boolean isViewerSeated() { return mSeated; }
+
     /** True only when {@code me} is one of the two players and the cancel request came from the other one. */
     static boolean isCancelPromptFor(String cancelName, String p1Name, String p2Name, String me) {
         if (cancelName == null || me == null) return false;
@@ -788,6 +799,7 @@ public class Game implements Parcelable {
                 amIPlaying = true;
             }
         }
+        mSeated = isSeated(p1Name, p2Name, PentePlayer.mPlayerName);
         if (mGameJson.sid != null) {
             this.mSetID = String.valueOf(mGameJson.sid);
         }
@@ -1062,6 +1074,7 @@ public class Game implements Parcelable {
                 dlg.show();
             }
         }
+        ((BoardActivity) boardView.getContext()).probeNotes();
         ((BoardActivity) boardView.getContext()).invalidateOptionsMenu();
     }
 
