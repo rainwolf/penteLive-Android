@@ -163,7 +163,7 @@ public class TbNotesActivity extends AppCompatActivity {
     }
 
     private void updateBackCallback() {
-        backCallback.setEnabled(editor.canEdit() && editor.isDirty(notesInput.getText().toString()));
+        backCallback.setEnabled(editor.isDirty(notesInput.getText().toString()));
     }
 
     private boolean gone() {
