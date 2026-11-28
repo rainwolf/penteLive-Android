@@ -730,4 +730,20 @@
     <string name="kid_release_text">%1$s becomes a normal account. Approved players and copy settings are deleted.</string>
     <string name="kid_broadcast_refused">Kid accounts can\'t broadcast.</string>
     <string name="kid_chat_hint">Only players your parent approved will see your messages.</string>
+    <string name="notes_title">Private notes</string>
+    <string name="notes_menu_locked">Private notes (subscribers)</string>
+    <string name="notes_subscribers_only">Private game notes are a subscriber feature. Only you can see them.</string>
+    <string name="notes_hint">Only you can see this note.</string>
+    <string name="notes_save">Save</string>
+    <string name="notes_saved">Saved</string>
+    <string name="notes_conflict">This note was changed on another device</string>
+    <string name="notes_conflict_server_version">Saved version:</string>
+    <string name="notes_read_only">Your subscription has ended. You can read this note but not change it.</string>
+    <string name="notes_renew_to_edit">Renew to edit</string>
+    <string name="notes_load_failed">Could not load your note.</string>
+    <string name="notes_save_failed">Could not save your note. Your text is still here.</string>
+    <string name="notes_too_long">A note can be at most 2000 characters.</string>
+    <string name="notes_discard_title">Discard unsaved changes?</string>
+    <string name="notes_discard">Discard</string>
+    <string name="notes_keep_editing">Keep editing</string>
 </resources>

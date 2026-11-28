@@ -428,4 +428,20 @@ An K.o.t.h.-Wettbewerben im Live-Spielmodus nimmt man automatisch teil, sobald m
     <string name="kid_release_text">%1$s wird ein normales Konto. Freigegebene Spieler und Kopie-Einstellungen werden gelöscht.</string>
     <string name="kid_broadcast_refused">Kinderkonten können nicht rundsenden.</string>
     <string name="kid_chat_hint">Nur von deinen Eltern freigegebene Spieler sehen deine Nachrichten.</string>
+    <string name="notes_title">Private Notizen</string>
+    <string name="notes_menu_locked">Private Notizen (Abonnenten)</string>
+    <string name="notes_subscribers_only">Private Spielnotizen sind eine Abonnentenfunktion. Nur du kannst sie sehen.</string>
+    <string name="notes_hint">Nur du kannst diese Notiz sehen.</string>
+    <string name="notes_save">Speichern</string>
+    <string name="notes_saved">Gespeichert</string>
+    <string name="notes_conflict">Diese Notiz wurde auf einem anderen Gerät geändert</string>
+    <string name="notes_conflict_server_version">Gespeicherte Version:</string>
+    <string name="notes_read_only">Dein Abo ist abgelaufen. Du kannst diese Notiz lesen, aber nicht ändern.</string>
+    <string name="notes_renew_to_edit">Zum Bearbeiten verlängern</string>
+    <string name="notes_load_failed">Deine Notiz konnte nicht geladen werden.</string>
+    <string name="notes_save_failed">Deine Notiz konnte nicht gespeichert werden. Dein Text ist noch da.</string>
+    <string name="notes_too_long">Eine Notiz darf höchstens 2000 Zeichen lang sein.</string>
+    <string name="notes_discard_title">Ungespeicherte Änderungen verwerfen?</string>
+    <string name="notes_discard">Verwerfen</string>
+    <string name="notes_keep_editing">Weiter bearbeiten</string>
 </resources>
