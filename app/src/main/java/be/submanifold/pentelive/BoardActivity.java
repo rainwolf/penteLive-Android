@@ -827,7 +827,7 @@ public class BoardActivity extends AppCompatActivity {
         item.setVisible(game.isGo());
         MenuItem notes = menu.findItem(R.id.action_notes);
         notes.setVisible(game.isViewerSeated() && notesProbe != null);
-        notes.setTitle(Boolean.TRUE.equals(PentePlayer.mSubscriber) ? R.string.notes_title : R.string.notes_menu_locked);
+        notes.setTitle(notesProbe != null && notesProbe.canEdit ? R.string.notes_title : R.string.notes_menu_locked);
         return super.onPrepareOptionsMenu(menu);
     }
 
@@ -1035,6 +1035,8 @@ public class BoardActivity extends AppCompatActivity {
     public void probeNotes() {
         if (game == null || !game.isViewerSeated()) {
             notesProbe = null;
+            notesProbeSeq++;
+            invalidateOptionsMenu();
             return;
         }
         final int seq = ++notesProbeSeq;

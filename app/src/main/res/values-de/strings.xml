@@ -439,6 +439,7 @@ An K.o.t.h.-Wettbewerben im Live-Spielmodus nimmt man automatisch teil, sobald m
     <string name="notes_read_only">Dein Abo ist abgelaufen. Du kannst diese Notiz lesen, aber nicht ändern.</string>
     <string name="notes_renew_to_edit">Zum Bearbeiten verlängern</string>
     <string name="notes_load_failed">Deine Notiz konnte nicht geladen werden.</string>
+    <string name="notes_save_failed_subscribers">Speichern fehlgeschlagen: Private Notizen sind für Abonnenten. Dein Text ist noch da.</string>
     <string name="notes_save_failed">Deine Notiz konnte nicht gespeichert werden. Dein Text ist noch da.</string>
     <string name="notes_too_long">Eine Notiz darf höchstens 2000 Zeichen lang sein.</string>
     <string name="notes_discard_title">Ungespeicherte Änderungen verwerfen?</string>

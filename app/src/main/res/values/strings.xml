@@ -741,6 +741,7 @@
     <string name="notes_read_only">Your subscription has ended. You can read this note but not change it.</string>
     <string name="notes_renew_to_edit">Renew to edit</string>
     <string name="notes_load_failed">Could not load your note.</string>
+    <string name="notes_save_failed_subscribers">Could not save: private notes are for subscribers. Your text is still here.</string>
     <string name="notes_save_failed">Could not save your note. Your text is still here.</string>
     <string name="notes_too_long">A note can be at most 2000 characters.</string>
     <string name="notes_discard_title">Discard unsaved changes?</string>

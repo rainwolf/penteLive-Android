@@ -84,7 +84,7 @@ public class TbNotesWiringSourceTest {
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("name=\"(notes_[a-z_]+)\"").matcher(en);
         int n = 0;
         while (m.find()) { n++; assertTrue(m.group(1), de.contains("name=\"" + m.group(1) + "\"")); }
-        assertEquals(16, n);
+        assertEquals(17, n);
     }
 
     @Test public void notesInputCapsAt2000() throws Exception {
@@ -109,7 +109,8 @@ public class TbNotesWiringSourceTest {
         int i = s.indexOf("public boolean onPrepareOptionsMenu(Menu menu)");
         String body = s.substring(i, s.indexOf("return super.onPrepareOptionsMenu", i));
         assertTrue(body.contains("game.isViewerSeated() && notesProbe != null"));
-        assertTrue(body.contains("Boolean.TRUE.equals(PentePlayer.mSubscriber)"));
+        assertTrue(body.contains("notesProbe != null && notesProbe.canEdit ? R.string.notes_title"));
+        assertFalse(body.contains("mSubscriber"));
     }
     @Test public void entryUsesServerNoteNotSubscriberFlag() throws Exception {
         String s = read("BoardActivity.java");
@@ -128,5 +129,21 @@ public class TbNotesWiringSourceTest {
         assertTrue(body.contains("notesProbeSeq"));
         assertTrue(s.contains("probeNotes();"));
         assertTrue(read("Game.java").contains("probeNotes();"));
+    }
+    @Test public void notSeatedProbeInvalidatesInFlightAndMenu() throws Exception {
+        String s = read("BoardActivity.java");
+        int i = s.indexOf("public void probeNotes()");
+        String head = s.substring(i, s.indexOf("final int seq", i));
+        assertTrue(head.contains("notesProbeSeq++"));
+        assertTrue(head.contains("invalidateOptionsMenu()"));
+    }
+    @Test public void saveSubscribersOnlyToastsAndKeepsText() throws Exception {
+        String s = read("notes/TbNotesActivity.java");
+        int i = s.indexOf("case SUBSCRIBERS_ONLY:");
+        String branch = s.substring(i, s.indexOf("break;", i));
+        assertTrue(branch.contains("R.string.notes_save_failed_subscribers"));
+        assertTrue(branch.indexOf("Toast") < branch.indexOf("editor.lapsed()"));
+        assertTrue(readRes("res/values/strings.xml").contains("notes_save_failed_subscribers"));
+        assertTrue(readRes("res/values-de/strings.xml").contains("notes_save_failed_subscribers"));
     }
 }

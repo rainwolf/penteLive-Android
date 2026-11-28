@@ -241,6 +241,7 @@ public class TbNotesActivity extends AppCompatActivity {
                     showConflict(r.note.note);
                     break;
                 case SUBSCRIBERS_ONLY:
+                    Toast.makeText(TbNotesActivity.this, R.string.notes_save_failed_subscribers, Toast.LENGTH_LONG).show();
                     editor.lapsed();
                     break;
                 case TOO_LONG:
