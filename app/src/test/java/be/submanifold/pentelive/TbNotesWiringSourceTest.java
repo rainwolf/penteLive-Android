@@ -97,4 +97,36 @@ public class TbNotesWiringSourceTest {
         int root = l.indexOf("<", l.indexOf("?>") + 2);
         assertTrue(l.substring(root, l.indexOf(">", root)).contains("android:fitsSystemWindows=\"true\""));
     }
+
+    @Test public void boardMenuHasOverflowNotesItem() throws Exception {
+        String m = readRes("res/menu/boardview_menu.xml");
+        int i = m.indexOf("@+id/action_notes");
+        assertTrue(i > 0);
+        assertTrue(m.substring(i, m.indexOf("/>", i)).contains("app:showAsAction=\"never\""));
+    }
+    @Test public void notesItemOnlyForSeatedViewerWithValidProbe() throws Exception {
+        String s = read("BoardActivity.java");
+        int i = s.indexOf("public boolean onPrepareOptionsMenu(Menu menu)");
+        String body = s.substring(i, s.indexOf("return super.onPrepareOptionsMenu", i));
+        assertTrue(body.contains("game.isViewerSeated() && notesProbe != null"));
+        assertTrue(body.contains("Boolean.TRUE.equals(PentePlayer.mSubscriber)"));
+    }
+    @Test public void entryUsesServerNoteNotSubscriberFlag() throws Exception {
+        String s = read("BoardActivity.java");
+        assertTrue(s.contains("id == R.id.action_notes"));
+        int i = s.indexOf("private void openNotes()");
+        String branch = s.substring(i, s.indexOf("\n    }\n", i));
+        assertTrue(branch.contains("TbNotes.entry(notesProbe)"));
+        assertFalse(branch.contains("mSubscriber"));
+        assertTrue(branch.contains("TbNotesPrompt.showSubscribersOnly(BoardActivity.this, false)"));
+    }
+    @Test public void probeIsSeqGuardedAndSkipsNonPlayers() throws Exception {
+        String s = read("BoardActivity.java");
+        int i = s.indexOf("public void probeNotes()");
+        String body = s.substring(i, s.indexOf("\n    }\n", i));
+        assertTrue(body.contains("!game.isViewerSeated()"));
+        assertTrue(body.contains("notesProbeSeq"));
+        assertTrue(s.contains("probeNotes();"));
+        assertTrue(read("Game.java").contains("probeNotes();"));
+    }
 }

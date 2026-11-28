@@ -43,6 +43,10 @@ import android.widget.Toast;
 import java.io.IOException;
 
 import be.submanifold.pentelive.net.AuthedHttp;
+import be.submanifold.pentelive.notes.TbNotes;
+import be.submanifold.pentelive.notes.TbNotesActivity;
+import be.submanifold.pentelive.notes.TbNotesClient;
+import be.submanifold.pentelive.notes.TbNotesPrompt;
 
 public class BoardActivity extends AppCompatActivity {
 
@@ -284,6 +288,9 @@ public class BoardActivity extends AppCompatActivity {
                     menuItem.setIcon(R.drawable.ic_action_lock_closed);
                 }
                 PrefUtils.saveBooleanToPrefs(BoardActivity.this, PrefUtils.PREFS_STAYWITHGAME_KEY, !staywithgame);
+                return true;
+            } else if (id == R.id.action_notes) {
+                openNotes();
                 return true;
             } else if (id == R.id.go_territory) {
                 game.getTerritories();
@@ -745,6 +752,7 @@ public class BoardActivity extends AppCompatActivity {
         super.onResume();
         ContextCompat.registerReceiver((BoardActivity.this), mMessageReceiver, new IntentFilter("unique_name_computer"), ContextCompat.RECEIVER_NOT_EXPORTED);
         MyApplication.activityResumed(this);
+        probeNotes();
     }
 
     @Override
@@ -817,6 +825,9 @@ public class BoardActivity extends AppCompatActivity {
     public boolean onPrepareOptionsMenu(Menu menu) {
         MenuItem item = menu.findItem(R.id.go_territory);
         item.setVisible(game.isGo());
+        MenuItem notes = menu.findItem(R.id.action_notes);
+        notes.setVisible(game.isViewerSeated() && notesProbe != null);
+        notes.setTitle(Boolean.TRUE.equals(PentePlayer.mSubscriber) ? R.string.notes_title : R.string.notes_menu_locked);
         return super.onPrepareOptionsMenu(menu);
     }
 
@@ -1017,7 +1028,44 @@ public class BoardActivity extends AppCompatActivity {
     }
 
 
-    /** Placeholder; filled in by the notes entry point task. */
+    private TbNotes.Note notesProbe;
+    private int notesProbeSeq;
+
+    /** Loads the viewer's note to decide whether the notes menu item shows. */
     public void probeNotes() {
+        if (game == null || !game.isViewerSeated()) {
+            notesProbe = null;
+            return;
+        }
+        final int seq = ++notesProbeSeq;
+        final String gid = game.getGameID();
+        new BackgroundTask<Void, TbNotes.Note>() {
+            @Override
+            protected TbNotes.Note doInBackground(Void... params) {
+                return TbNotesClient.load(gid);
+            }
+
+            @Override
+            protected void onPostExecute(TbNotes.Note note) {
+                if (seq != notesProbeSeq || isFinishing() || isDestroyed()) {
+                    return;
+                }
+                notesProbe = note;
+                invalidateOptionsMenu();
+            }
+        }.execute();
+    }
+
+    private void openNotes() {
+        if (notesProbe == null) {
+            return;
+        }
+        if (TbNotes.entry(notesProbe) == TbNotes.Entry.SUBSCRIBE_PROMPT) {
+            TbNotesPrompt.showSubscribersOnly(BoardActivity.this, false);
+        } else {
+            Intent intent = new Intent(BoardActivity.this, TbNotesActivity.class);
+            intent.putExtra(TbNotesActivity.EXTRA_GID, game.getGameID());
+            startActivity(intent);
+        }
     }
 }
