@@ -49,6 +49,10 @@
             android:name=".BoardActivity"
             android:screenOrientation="portrait" />
         <activity
+            android:name=".notes.TbNotesActivity"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name=".InvitationActivity"
             android:screenOrientation="portrait" />
         <activity

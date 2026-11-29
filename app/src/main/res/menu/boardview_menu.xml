@@ -27,4 +27,8 @@
         style="@android:style/Widget.ActionButton"
         app:showAsAction="always"/>
 
+    <item
+        android:id="@+id/action_notes"
+        android:title="@string/notes_title"
+        app:showAsAction="never"/>
 </menu>

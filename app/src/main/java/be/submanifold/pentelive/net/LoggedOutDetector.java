@@ -16,6 +16,12 @@ final class LoggedOutDetector {
      * @param body        the final response body
      */
     static boolean isLoggedOut(String requestPath, String finalPath, String body) {
+        // A note's text is user data and may contain any marker below, so only the forwarded
+        // login page counts for the note endpoint.
+        if (requestPath.equals("/gameServer/tb/note")) {
+            return body.contains("name=\"login_form\"")
+                    || finalPath.equals("/gameServer/mobile/index.jsp");
+        }
         // mobile/json/index.jsp's JSON error, mobile/index.jsp, and a failed cookie login.
         return body.contains(LoginResponse.INVALID_MARKER)
                 // LoginFilter forwards a login-required URI (/tb/*, mymessages) to login.jsp.
