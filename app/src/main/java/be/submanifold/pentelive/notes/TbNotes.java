@@ -106,6 +106,11 @@ public final class TbNotes {
         return n.note.isEmpty() ? Entry.SUBSCRIBE_PROMPT : Entry.READ_ONLY;
     }
 
+    /** True when the viewer has a stored, non-blank note (drives the orange toolbar icon). */
+    public static boolean hasNote(Note n) {
+        return n != null && n.note != null && !n.note.trim().isEmpty();
+    }
+
     public static String path(String gid) throws UnsupportedEncodingException {
         return PATH + "?" + Forms.encode("gid", gid);
     }
