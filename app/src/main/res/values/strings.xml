@@ -50,6 +50,7 @@
     <string name="registration_open_until">Registration is open until %1$s</string>
     <string name="registration_closed">Registration closed. Start: %1$s</string>
     <string name="tournament_started">Tournament started. Current round: %1$s</string>
+    <string name="tournament_signed_up">signed up</string>
     <string name="white">white</string>
     <string name="black">black</string>
     <string name="search_parameters">search parameters</string>

@@ -48,6 +48,7 @@
     <string name="registration_open_until">Registrierung offen bis %1$s</string>
     <string name="registration_closed">Registrierung geschlossen. Start: %1$s</string>
     <string name="tournament_started">Turnier ist gestartet. Derzeitige Runde: %1$s</string>
+    <string name="tournament_signed_up">angemeldet</string>
     <string name="white">Weiß</string>
     <string name="black">schwarz</string>
     <string name="search_parameters">Suchkriterien</string>
