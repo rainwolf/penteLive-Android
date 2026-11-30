@@ -113,6 +113,7 @@ public class JsonModels {
             public String gameName;
             public int status;
             public String date;
+            public boolean registered; // missing (old server) -> false
         }
     }
 

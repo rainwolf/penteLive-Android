@@ -264,6 +264,7 @@ public class DashboardListAdapter extends BaseExpandableListAdapter {
         ratingTextView.setTextColor(primaryColor);
 
         nameTextView.setText("");
+        nameTextView.setContentDescription(null);
         detailTextView.setText("");
         ratingTextView.setText("");
         convertView.findViewById(R.id.ratingColorText).setVisibility(View.VISIBLE);
@@ -323,7 +324,7 @@ public class DashboardListAdapter extends BaseExpandableListAdapter {
             color = 0;
         } else if (groupPosition == TOURNAMENTGROUP) {
             convertView.findViewById(R.id.ratingColorText).setVisibility(View.GONE);
-            mainText = "\u2B24  " + tournament.getName();
+            mainText = tournament.statusGlyph() + "  " + tournament.getName();
             if (tournament.getTournamentState().equals("1")) {
                 detailText = ctx.getString(R.string.registration_open_until, tournament.getDate());
             } else if (tournament.getTournamentState().equals("2")) {
@@ -334,6 +335,9 @@ public class DashboardListAdapter extends BaseExpandableListAdapter {
             ratingText = "(" + tournament.getGame() + ")";
             crown = 0;
             color = 0;
+            if (tournament.isRegistered()) {
+                nameTextView.setContentDescription(tournament.getName() + ", " + ctx.getString(R.string.tournament_signed_up));
+            }
         } else {
             mainText = game.getOpponentName();
             crown = game.getCrown();
