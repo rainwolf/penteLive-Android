@@ -98,18 +98,22 @@ public class TbNotesWiringSourceTest {
         assertTrue(l.substring(root, l.indexOf(">", root)).contains("android:fitsSystemWindows=\"true\""));
     }
 
-    @Test public void boardMenuHasOverflowNotesItem() throws Exception {
+    @Test public void boardMenuHasToolbarNotesActionIcon() throws Exception {
         String m = readRes("res/menu/boardview_menu.xml");
         int i = m.indexOf("@+id/action_notes");
         assertTrue(i > 0);
-        assertTrue(m.substring(i, m.indexOf("/>", i)).contains("app:showAsAction=\"never\""));
+        String item = m.substring(i, m.indexOf("/>", i));
+        assertTrue(item.contains("app:showAsAction=\"always\""));
+        assertTrue(item.contains("@drawable/ic_notes"));
     }
     @Test public void notesItemOnlyForSeatedViewerWithValidProbe() throws Exception {
         String s = read("BoardActivity.java");
         int i = s.indexOf("public boolean onPrepareOptionsMenu(Menu menu)");
         String body = s.substring(i, s.indexOf("return super.onPrepareOptionsMenu", i));
         assertTrue(body.contains("game.isViewerSeated() && notesProbe != null"));
-        assertTrue(body.contains("notesProbe != null && notesProbe.canEdit ? R.string.notes_title"));
+        assertTrue(body.contains("TbNotes.hasNote(notesProbe)"));
+        assertTrue(body.contains("R.color.orangeDash"));
+        assertFalse(body.contains("notes_menu_locked"));
         assertFalse(body.contains("mSubscriber"));
     }
     @Test public void entryUsesServerNoteNotSubscriberFlag() throws Exception {

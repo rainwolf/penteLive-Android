@@ -12,6 +12,13 @@ private static final String SAMPLE = "{\"note\":\"push left, keep 3\",\"canEdit\
     assertTrue(n.canEdit);
     assertEquals(Long.valueOf(1764300000000L), n.updated);
 }
+@Test public void hasNote_onlyForNonBlankNote() {
+    assertTrue(TbNotes.hasNote(new TbNotes.Note("plan", true, 1L)));
+    assertTrue(TbNotes.hasNote(new TbNotes.Note("plan", false, 1L)));
+    assertFalse(TbNotes.hasNote(new TbNotes.Note("", true, null)));
+    assertFalse(TbNotes.hasNote(new TbNotes.Note("  \n ", true, 1L)));
+    assertFalse(TbNotes.hasNote(null));
+}
 @Test public void parseNote_emptyNoteNullUpdated() {
     TbNotes.Note n = TbNotes.parseNote("{\"note\":\"\",\"canEdit\":false,\"updated\":null}");
     assertEquals("", n.note); assertFalse(n.canEdit); assertNull(n.updated);

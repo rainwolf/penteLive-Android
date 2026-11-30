@@ -827,7 +827,11 @@ public class BoardActivity extends AppCompatActivity {
         item.setVisible(game.isGo());
         MenuItem notes = menu.findItem(R.id.action_notes);
         notes.setVisible(game.isViewerSeated() && notesProbe != null);
-        notes.setTitle(notesProbe != null && notesProbe.canEdit ? R.string.notes_title : R.string.notes_menu_locked);
+        boolean hasNote = TbNotes.hasNote(notesProbe);
+        notes.setIconTintList(hasNote
+                ? ColorStateList.valueOf(ContextCompat.getColor(this, R.color.orangeDash))
+                : Helpers.tintList(this));
+        notes.setContentDescription(getString(hasNote ? R.string.notes_has_note : R.string.notes_title));
         return super.onPrepareOptionsMenu(menu);
     }
 

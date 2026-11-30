@@ -730,10 +730,10 @@
     <string name="kid_release_text">%1$s becomes a normal account. Approved players and copy settings are deleted.</string>
     <string name="kid_broadcast_refused">Kid accounts can\'t broadcast.</string>
     <string name="kid_chat_hint">Only players your parent approved will see your messages.</string>
-    <string name="notes_title">Private notes</string>
-    <string name="notes_menu_locked">Private notes (subscribers)</string>
-    <string name="notes_subscribers_only">Private game notes are a subscriber feature. Only you can see them.</string>
-    <string name="notes_hint">Only you can see this note.</string>
+    <string name="notes_title">Notes</string>
+    <string name="notes_has_note">Notes, has a note</string>
+    <string name="notes_subscribers_only">Keep private notes on this game, such as your plan or ideas for later moves. Only you can see them. Notes are a subscriber feature.</string>
+    <string name="notes_hint">Your plan or ideas for this game. Only you can see this.</string>
     <string name="notes_save">Save</string>
     <string name="notes_saved">Saved</string>
     <string name="notes_conflict">This note was changed on another device</string>

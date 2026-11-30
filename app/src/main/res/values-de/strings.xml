@@ -428,10 +428,10 @@ An K.o.t.h.-Wettbewerben im Live-Spielmodus nimmt man automatisch teil, sobald m
     <string name="kid_release_text">%1$s wird ein normales Konto. Freigegebene Spieler und Kopie-Einstellungen werden gelöscht.</string>
     <string name="kid_broadcast_refused">Kinderkonten können nicht rundsenden.</string>
     <string name="kid_chat_hint">Nur von deinen Eltern freigegebene Spieler sehen deine Nachrichten.</string>
-    <string name="notes_title">Private Notizen</string>
-    <string name="notes_menu_locked">Private Notizen (Abonnenten)</string>
-    <string name="notes_subscribers_only">Private Spielnotizen sind eine Abonnentenfunktion. Nur du kannst sie sehen.</string>
-    <string name="notes_hint">Nur du kannst diese Notiz sehen.</string>
+    <string name="notes_title">Notizen</string>
+    <string name="notes_has_note">Notizen, enthält eine Notiz</string>
+    <string name="notes_subscribers_only">Halte private Notizen zu diesem Spiel fest, zum Beispiel deinen Plan oder Ideen für spätere Züge. Nur du kannst sie sehen. Notizen sind eine Abonnentenfunktion.</string>
+    <string name="notes_hint">Dein Plan oder Ideen zu diesem Spiel. Nur du kannst das sehen.</string>
     <string name="notes_save">Speichern</string>
     <string name="notes_saved">Gespeichert</string>
     <string name="notes_conflict">Diese Notiz wurde auf einem anderen Gerät geändert</string>
