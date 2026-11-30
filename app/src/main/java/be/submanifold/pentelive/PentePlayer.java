@@ -192,6 +192,19 @@ public class PentePlayer implements Parcelable {
         return serverColor != null ? serverColor : "";
     }
 
+    static List<Tournament> tournamentsFrom(JsonModels.IndexResponse json) {
+        List<Tournament> out = new ArrayList<>();
+        if (json.tournaments != null) {
+            for (JsonModels.IndexResponse.TournamentEntry entry : json.tournaments) {
+                // Tournament(game, name, tournamentID, round, tournamentState, date, registered)
+                out.add(new Tournament(entry.gameName, entry.name,
+                        String.valueOf(entry.eventId), String.valueOf(entry.numRounds),
+                        String.valueOf(entry.status), entry.date, entry.registered));
+            }
+        }
+        return out;
+    }
+
     // package-private for unit tests; items with an unknown game id/name are skipped
     void populateGameLists(JsonModels.IndexResponse json) {
         // King of the Hill
@@ -365,17 +378,7 @@ public class PentePlayer implements Parcelable {
         this.mMessages = newMessages;
 
         // Tournaments
-        List<Tournament> newTournament = new ArrayList<>();
-        if (json.tournaments != null) {
-            for (JsonModels.IndexResponse.TournamentEntry entry : json.tournaments) {
-                // Tournament(game, name, tournamentID, round, tournamentState, date)
-                Tournament tournament = new Tournament(entry.gameName, entry.name,
-                        String.valueOf(entry.eventId), String.valueOf(entry.numRounds),
-                        String.valueOf(entry.status), entry.date);
-                newTournament.add(tournament);
-            }
-        }
-        this.mTournaments = newTournament;
+        this.mTournaments = tournamentsFrom(json);
 
         // Online players
         if (onlinePlayerNames == null) {

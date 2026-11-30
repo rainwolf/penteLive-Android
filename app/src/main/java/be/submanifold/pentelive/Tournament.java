@@ -13,14 +13,27 @@ public class Tournament implements Parcelable {
     private final String round;
     private final String tournamentState;
     private final String date;
+    private final boolean registered;
 
-    public Tournament(String game, String name, String tournamentID, String round, String tournamentState, String date) {
+    public static final String DOT = "\u2B24";
+    public static final String CHECK = "\u2713";
+
+    public Tournament(String game, String name, String tournamentID, String round, String tournamentState, String date, boolean registered) {
         this.game = game;
         this.name = name;
         this.tournamentID = tournamentID;
         this.round = round;
         this.tournamentState = tournamentState;
         this.date = date;
+        this.registered = registered;
+    }
+
+    public boolean isRegistered() {
+        return registered;
+    }
+
+    public String statusGlyph() {
+        return registered ? CHECK : DOT;
     }
 
     public String getDate() {
@@ -54,6 +67,7 @@ public class Tournament implements Parcelable {
         round = in.readString();
         tournamentState = in.readString();
         date = in.readString();
+        registered = in.readByte() != 0;
     }
 
     @Override
@@ -69,6 +83,7 @@ public class Tournament implements Parcelable {
         dest.writeString(round);
         dest.writeString(tournamentState);
         dest.writeString(date);
+        dest.writeByte((byte) (registered ? 1 : 0));
     }
 
     @SuppressWarnings("unused")
