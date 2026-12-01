@@ -2,8 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     xmlns:dist="http://schemas.android.com/apk/distribution"
-    android:versionCode="230"
-    android:versionName="2.13.5">
+    android:versionCode="231"
+    android:versionName="2.13.6">
 
     <dist:module dist:instant="true" />
 
