@@ -748,4 +748,9 @@
     <string name="notes_discard_title">Discard unsaved changes?</string>
     <string name="notes_discard">Discard</string>
     <string name="notes_keep_editing">Keep editing</string>
+    <string name="err_offline">No connection. Check your internet and try again.</string>
+    <string name="err_timeout">The server took too long to answer. Try again.</string>
+    <string name="err_session">Your session expired. Sign in again.</string>
+    <string name="err_other">Something went wrong. Try again.</string>
+    <string name="retry">Retry</string>
 </resources>

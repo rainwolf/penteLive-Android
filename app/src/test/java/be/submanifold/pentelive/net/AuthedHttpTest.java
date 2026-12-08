@@ -547,4 +547,37 @@ public class AuthedHttpTest {
         assertEquals(2, data.size());
         assertEquals("gid=5&note=x&updated=", data.get(1).getBody().readUtf8());
     }
+
+    @Test
+    public void plainGetHasDefaultTimeout() throws Exception {
+        http = new AuthedHttp(() -> base, new FakeSession("alice", "secret"), cookies, 500);
+        loggedIn("tok");
+        serve(loginSuccess("tok"), (r, n) -> new MockResponse().setResponseCode(200).setBody("{}")
+                .setHeadersDelay(2, TimeUnit.SECONDS));
+        try {
+            http.get("/gameServer/mobile/json/game.jsp?gid=1");
+            fail("expected SocketTimeoutException");
+        } catch (java.net.SocketTimeoutException expected) {
+        }
+    }
+
+    @Test
+    public void postFormHasDefaultTimeout() throws Exception {
+        http = new AuthedHttp(() -> base, new FakeSession("alice", "secret"), cookies, 500);
+        loggedIn("tok");
+        serve(loginSuccess("tok"), (r, n) -> new MockResponse().setResponseCode(200).setBody("{}")
+                .setHeadersDelay(2, TimeUnit.SECONDS));
+        try {
+            http.postForm("/gameServer/tb/newGame", "a=b");
+            fail("expected SocketTimeoutException");
+        } catch (java.net.SocketTimeoutException expected) {
+        }
+    }
+
+    @Test
+    public void timeoutValues() {
+        assertEquals(30_000, AuthedHttp.DEFAULT_TIMEOUT_MS);
+        assertEquals(15_000, AuthedHttp.CONNECT_TIMEOUT_MS);
+        assertEquals(30_000, AuthedHttp.LOGIN_TIMEOUT_MS);
+    }
 }

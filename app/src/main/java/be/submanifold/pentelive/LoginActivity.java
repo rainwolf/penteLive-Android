@@ -34,6 +34,7 @@ import java.util.Date;
 import be.submanifold.pentelive.liveGameRoom.LiveGameRoom;
 import be.submanifold.pentelive.liveGameRoom.LiveGameRoomActivity;
 import be.submanifold.pentelive.net.AuthedHttp;
+import be.submanifold.pentelive.net.NetErrors;
 import be.submanifold.pentelive.net.LoginResponse;
 
 
@@ -346,6 +347,8 @@ public class LoginActivity extends AppCompatActivity
 
         private String exception = "";
 
+        private IOException failure;
+
         UserLoginTask(String email, String password) {
             mEmail = email;
             mPassword = password;
@@ -392,6 +395,7 @@ public class LoginActivity extends AppCompatActivity
 
             } catch (IOException e1) {
                 RedactingLog.e(TAG, "login request failed", e1);
+                failure = e1;
                 exception = RedactingLog.redacted(e1).toString();
                 return false;
             }
@@ -446,22 +450,20 @@ public class LoginActivity extends AppCompatActivity
 
                     AlertDialog.Builder builder = new AlertDialog.Builder(LoginActivity.this);
                     builder.setTitle(getString(R.string.connection_wrong));
-                    builder.setPositiveButton(getString(R.string.play_ai), (dialogInterface, i) -> {
+                    builder.setMessage(getString(NetErrors.messageRes(failure)));
+                    builder.setPositiveButton(getString(R.string.retry), (dialogInterface, i) -> attemptLogin());
+                    builder.setNeutralButton(getString(R.string.play_ai), (dialogInterface, i) -> {
                         Intent intent = new Intent(getApplicationContext(), MMAIActivity.class);
                         startActivity(intent);
                     });
-                    builder.setNeutralButton(getString(R.string.send_crash_report), (dialogInterface, i) -> {
+                    builder.setNegativeButton(getString(R.string.send_crash_report), (dialogInterface, i) -> {
                         Intent sendcrash = new Intent(Intent.ACTION_SEND);
                         sendcrash.setType("message/rfc822"); // This line is needed to open the email client
                         sendcrash.putExtra(Intent.EXTRA_EMAIL, new String[]{"rainwolf@submanifold.be"}); // Add the recipient's email
                         sendcrash.putExtra(Intent.EXTRA_SUBJECT, "Login Crash Report");
                         sendcrash.putExtra(Intent.EXTRA_TEXT, exception);
                         startActivity(Intent.createChooser(sendcrash, "Send crash report"));
-//                        Intent intent = new Intent(Intent.ACTION_SEND);
-//                        intent.setType("message/rfc822");
-//                        intent.putExtra(Intent.EXTRA_EMAIL, new String[]{"
                     });
-                    builder.setNegativeButton(getString(R.string.dismiss), null);
 
                     AlertDialog dialog = builder.create();
                     dialog.show();
