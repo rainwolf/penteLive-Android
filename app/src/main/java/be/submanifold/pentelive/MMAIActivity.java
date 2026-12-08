@@ -98,8 +98,6 @@ public class MMAIActivity extends AppCompatActivity {
     private final char[] coordinateLetters = {'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T'};
 
 
-    // InflateParams: settingsView is PopupWindow content, no parent at inflation time.
-    @SuppressLint("InflateParams")
     private void startAiGame(Button b) {
         b.setText(getString(R.string.restart_game));
         board.setDifficulty(PrefUtils.getIntFromPrefs(MMAIActivity.this, PrefUtils.PREFS_MMAIDIFFICULTY_KEY, 0) + 1);
@@ -107,6 +105,8 @@ public class MMAIActivity extends AppCompatActivity {
         board.startGame();
     }
 
+    // InflateParams: settingsView is PopupWindow content, no parent at inflation time.
+    @SuppressLint("InflateParams")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
