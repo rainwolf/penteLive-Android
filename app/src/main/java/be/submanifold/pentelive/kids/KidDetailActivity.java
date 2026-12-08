@@ -380,7 +380,7 @@ public class KidDetailActivity extends AppCompatActivity {
         @Override
         public void onBindViewHolder(@NonNull Holder h, int position) {
             KidAccounts.Player p = approved.get(position);
-            SpannableStringBuilder styled = NameStyle.colored(p.name == null ? "" : p.name, p.nameColor);
+            SpannableStringBuilder styled = NameStyle.colored(KidDetailActivity.this, p.name == null ? "" : p.name, p.nameColor);
             NameStyle.appendCrown(KidDetailActivity.this, styled, p.tourneyWinner, h.name);
             h.name.setText(styled);
         }

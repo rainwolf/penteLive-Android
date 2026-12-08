@@ -149,14 +149,14 @@ public class DashboardListAdapter extends BaseExpandableListAdapter {
         if (convertView == null) {
             convertView = inflater.inflate(R.layout.dashboardgroup_layout, null);
         }
-        convertView.setBackgroundColor(ContextCompat.getColor(activity, R.color.britishracinggreen));
+        int bg = ContextCompat.getColor(activity, R.color.britishracinggreen);
         String title;
         switch (groupPosition) {
             case MESSAGESGROUP:
                 title = messagesStr + " (" + playerData.getMessages().size() + ")";
                 for (Message message : playerData.getMessages()) {
                     if (message.getUnread().indexOf("unread") > -1) {
-                        convertView.setBackgroundColor(ContextCompat.getColor(activity, R.color.orangeDash));
+                        bg = ContextCompat.getColor(activity, R.color.orangeDash);
                         break;
                     }
                 }
@@ -164,13 +164,13 @@ public class DashboardListAdapter extends BaseExpandableListAdapter {
             case INVITATIONSGROUP:
                 title = invitationsStr + " (" + playerData.getInvitations().size() + ")";
                 if (!playerData.getInvitations().isEmpty()) {
-                    convertView.setBackgroundColor(ContextCompat.getColor(activity, R.color.orangeDash));
+                    bg = ContextCompat.getColor(activity, R.color.orangeDash);
                 }
                 break;
             case ACTIVEGAMESGROUP:
                 title = activeGamesStr + " (" + playerData.getActiveGames().size() + ")";
                 if (!playerData.getActiveGames().isEmpty()) {
-                    convertView.setBackgroundColor(ContextCompat.getColor(activity, R.color.orangeDash));
+                    bg = ContextCompat.getColor(activity, R.color.orangeDash);
                 }
                 break;
             case PUBLICINVITATIONSGROUP:
@@ -213,7 +213,7 @@ public class DashboardListAdapter extends BaseExpandableListAdapter {
                 }
 
                 if (hills > 0) {
-                    convertView.setBackgroundColor(ContextCompat.getColor(activity, R.color.orangeDash));
+                    bg = ContextCompat.getColor(activity, R.color.orangeDash);
                     title = kothStr + " (" + hills + "/" + totalHills + ")";
                 }
                 break;
@@ -221,6 +221,11 @@ public class DashboardListAdapter extends BaseExpandableListAdapter {
                 title = "uh-oh";
                 break;
         }
+        convertView.setBackgroundColor(bg);
+        int fg = bg == ContextCompat.getColor(activity, R.color.orangeDash)
+                ? ContextCompat.getColor(activity, R.color.header_text_on_orange) : Color.WHITE;
+        ((TextView) convertView.findViewById(R.id.textView)).setTextColor(fg);
+        ((TextView) convertView.findViewById(R.id.collapsedText)).setTextColor(fg);
         ((TextView) convertView.findViewById(R.id.textView)).setText(title);
         String collapsedStr = "(+)";
         if (isExpanded) {
@@ -231,11 +236,11 @@ public class DashboardListAdapter extends BaseExpandableListAdapter {
         return convertView;
     }
 
-    private void useDarkColor(TextView nameTextView, TextView detailTextView, TextView ratingTextView) {
-        int darkColor = Helpers.getResourceColor(activity, R.color.colorPrimaryDark);
-        nameTextView.setTextColor(darkColor);
-        detailTextView.setTextColor(darkColor);
-        ratingTextView.setTextColor(darkColor);
+    private void useHighlightTextColor(TextView nameTextView, TextView detailTextView, TextView ratingTextView) {
+        int textColor = ContextCompat.getColor(activity, R.color.row_highlight_text);
+        nameTextView.setTextColor(textColor);
+        detailTextView.setTextColor(textColor);
+        ratingTextView.setTextColor(textColor);
     }
 
     // Null root kept: with the list as root, dashboardrow_layout's ?android:attr/listPreferredItemHeight height would
@@ -366,9 +371,9 @@ public class DashboardListAdapter extends BaseExpandableListAdapter {
                 }
             }
             if (groupPosition == MESSAGESGROUP && message.unread()) {
-                convertView.setBackgroundColor(Color.rgb(222, 236, 222));
+                convertView.setBackgroundColor(ContextCompat.getColor(activity, R.color.row_highlight));
                 imgVw.setImageResource(R.drawable.unread);
-                useDarkColor(nameTextView, detailTextView, ratingTextView);
+                useHighlightTextColor(nameTextView, detailTextView, ratingTextView);
             } else if (avatar != null) {
                 imgVw.setImageBitmap(avatar);
             } else if (PentePlayer.loadAvatars && (groupPosition == INVITATIONSGROUP || groupPosition == SENTINVITATIONSGROUP || groupPosition == PUBLICINVITATIONSGROUP)) {
@@ -390,17 +395,39 @@ public class DashboardListAdapter extends BaseExpandableListAdapter {
             convertView.findViewById(R.id.ratingText).setVisibility(View.GONE);
             convertView.findViewById(R.id.ratingColorText).setVisibility(View.GONE);
             if (game.getRatedNot().contains("KotH")) {
-                convertView.setBackgroundColor(Color.rgb(222, 236, 222));
-                useDarkColor(nameTextView, detailTextView, ratingTextView);
+                convertView.setBackgroundColor(ContextCompat.getColor(activity, R.color.row_highlight));
+                useHighlightTextColor(nameTextView, detailTextView, ratingTextView);
             }
         }
         if (groupPosition == INVITATIONSGROUP) {
             if (game.getRatedNot().contains("KotH")) {
-                convertView.setBackgroundColor(Color.rgb(222, 236, 222));
-                useDarkColor(nameTextView, detailTextView, ratingTextView);
+                convertView.setBackgroundColor(ContextCompat.getColor(activity, R.color.row_highlight));
+                useHighlightTextColor(nameTextView, detailTextView, ratingTextView);
             }
         }
-        SpannableStringBuilder sb = NameStyle.colored(mainText, color);
+        if (groupPosition == PUBLICINVITATIONSGROUP) {
+            if (game.getRatedNot().contains("KotH")) {
+                convertView.setBackgroundColor(ContextCompat.getColor(activity, R.color.row_highlight));
+                useHighlightTextColor(nameTextView, detailTextView, ratingTextView);
+            } else if (game.getRatedNot().contains(", beginner")) {
+                convertView.setBackgroundColor(ContextCompat.getColor(activity, R.color.row_highlight_beginner));
+                useHighlightTextColor(nameTextView, detailTextView, ratingTextView);
+            }
+        }
+        if (groupPosition == ACTIVEGAMESGROUP || groupPosition == NONACTIVEGAMESGROUP) {
+            if (game.getRatedNot().contains("Tournament")) {
+                convertView.setBackgroundColor(ContextCompat.getColor(activity, R.color.row_highlight));
+                useHighlightTextColor(nameTextView, detailTextView, ratingTextView);
+            }
+        }
+        if (groupPosition == KOTHGROUP && hill.isKing()) {
+            convertView.setBackgroundColor(ContextCompat.getColor(activity, R.color.row_highlight));
+            useHighlightTextColor(nameTextView, detailTextView, ratingTextView);
+        }
+        int rowBg = convertView.getBackground() instanceof android.graphics.drawable.ColorDrawable
+                ? ((android.graphics.drawable.ColorDrawable) convertView.getBackground()).getColor()
+                : NameStyle.themeBackground(activity);
+        SpannableStringBuilder sb = NameStyle.colored(mainText, NameStyle.readable(activity, color, rowBg));
         if (groupPosition == TOURNAMENTGROUP) {
             ForegroundColorSpan fcs = new ForegroundColorSpan(Color.GREEN);
             if (tournament.getTournamentState().equals("1") || tournament.getTournamentState().equals("2")) {
@@ -414,25 +441,6 @@ public class DashboardListAdapter extends BaseExpandableListAdapter {
                 fcs = new ForegroundColorSpan(ContextCompat.getColor(activity, R.color.orange));
             }
             sb.setSpan(fcs, 0, 1, Spannable.SPAN_INCLUSIVE_INCLUSIVE);
-            if (hill.isKing()) {
-                convertView.setBackgroundColor(Color.rgb(222, 236, 222));
-                useDarkColor(nameTextView, detailTextView, ratingTextView);
-            }
-        }
-        if (groupPosition == PUBLICINVITATIONSGROUP) {
-            if (game.getRatedNot().contains("KotH")) {
-                convertView.setBackgroundColor(Color.rgb(222, 236, 222));
-                useDarkColor(nameTextView, detailTextView, ratingTextView);
-            } else if (game.getRatedNot().contains(", beginner")) {
-                convertView.setBackgroundColor(Color.rgb(242, 249, 222));
-                useDarkColor(nameTextView, detailTextView, ratingTextView);
-            }
-        }
-        if (groupPosition == ACTIVEGAMESGROUP || groupPosition == NONACTIVEGAMESGROUP) {
-            if (game.getRatedNot().contains("Tournament")) {
-                convertView.setBackgroundColor(Color.rgb(222, 236, 222));
-                useDarkColor(nameTextView, detailTextView, ratingTextView);
-            }
         }
         NameStyle.appendCrown(activity, sb, crown, nameTextView);
         detailTextView.setText(detailText);

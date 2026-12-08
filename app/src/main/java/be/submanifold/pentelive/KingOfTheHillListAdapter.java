@@ -217,7 +217,7 @@ public class KingOfTheHillListAdapter extends BaseExpandableListAdapter {
         ratingText = player.getRating();
         SpannableStringBuilder sb = new SpannableStringBuilder(mainText);
         if (color != 0) {
-            ForegroundColorSpan fcs = new ForegroundColorSpan(color);
+            ForegroundColorSpan fcs = new ForegroundColorSpan(NameStyle.readable(ctx, color, NameStyle.themeBackground(ctx)));
             StyleSpan bss = new StyleSpan(android.graphics.Typeface.BOLD);
             sb.setSpan(fcs, 0, mainText.length(), Spannable.SPAN_INCLUSIVE_INCLUSIVE);
             sb.setSpan(bss, 0, mainText.length(), Spannable.SPAN_INCLUSIVE_INCLUSIVE);

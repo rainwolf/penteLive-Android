@@ -31,6 +31,27 @@ public final class NameStyle {
         return sb;
     }
 
+    /** In night mode, lifts a donor color's lightness until it reads on the background; hue is kept. */
+    public static int readable(Context ctx, int color, int background) {
+        if (color == 0) {
+            return color;
+        }
+        boolean night = (ctx.getResources().getConfiguration().uiMode
+                & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        return night ? ColorContrast.readableOn(color, background, 4.5) : color;
+    }
+
+    public static int themeBackground(Context ctx) {
+        android.util.TypedValue tv = new android.util.TypedValue();
+        ctx.getTheme().resolveAttribute(android.R.attr.colorBackground, tv, true);
+        return tv.data;
+    }
+
+    public static SpannableStringBuilder colored(Context ctx, String name, int color) {
+        return colored(name, readable(ctx, color, themeBackground(ctx)));
+    }
+
     /** Appends the crown image for the given crown value, sized to the text line; nothing for 0. */
     public static void appendCrown(Context context, SpannableStringBuilder sb, int crown, TextView target) {
         Drawable crownIcon = null;

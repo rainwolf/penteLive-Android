@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import be.submanifold.pentelive.BoardGridPaint;
 import be.submanifold.pente.rules.RenjuLiveState;
 import be.submanifold.pente.rules.RenjuSymmetry;
 
@@ -28,7 +29,7 @@ public class LiveBoardView extends View {
     private float scaling = 1;
     private float translateX = 0, translateY = 0, stoneX, stoneY;
     public int blackColor = Color.BLACK, whiteColor = Color.WHITE;
-    private final Paint blackPaint = makePaint(blackColor);
+    private Paint gridPaint, borderPaint, starPaint;
     private final Paint whitePaint = makePaint(whiteColor);
     private final Paint shadowPaint = makePaint(Color.BLACK);
     private String me;
@@ -393,48 +394,50 @@ public class LiveBoardView extends View {
 
     private void drawBoard(Canvas canvas) {
         float step = size / gridSize, margin = step / 2;
-        Paint linePaint = blackPaint;
-        linePaint.setStyle(Paint.Style.STROKE);
-        linePaint.setStrokeWidth(2);
-        for (int i = 0; i < gridSize; i++) {
-            canvas.drawLine(margin + step * i, margin, margin + step * i, size - margin, linePaint);
-            canvas.drawLine(margin, margin + step * i, size - margin, margin + step * i, linePaint);
+        if (gridPaint == null) {
+            float d = getResources().getDisplayMetrics().density;
+            gridPaint = BoardGridPaint.line(blackColor, d);
+            borderPaint = BoardGridPaint.border(blackColor, d);
+            starPaint = BoardGridPaint.star(blackColor);
         }
+        for (int i = 1; i < gridSize - 1; i++) {
+            canvas.drawLine(margin + step * i, margin, margin + step * i, size - margin, gridPaint);
+            canvas.drawLine(margin, margin + step * i, size - margin, margin + step * i, gridPaint);
+        }
+        canvas.drawRect(margin, margin, size - margin, size - margin, borderPaint);
         if (table != null && table.isGo()) {
-            linePaint.setStyle(Paint.Style.FILL);
             float radius = margin / 3;
             int l = 3;
             if (gridSize == 9) {
                 l = 2;
             }
-            canvas.drawCircle(margin + l * step, margin + l * step, radius, linePaint);
-            canvas.drawCircle(margin + l * step, size - (margin + l * step), radius, linePaint);
-            canvas.drawCircle(size - (margin + l * step), margin + l * step, radius, linePaint);
-            canvas.drawCircle(size - (margin + l * step), size - (margin + l * step), radius, linePaint);
-            canvas.drawCircle(size / 2, size / 2, radius, linePaint);
+            canvas.drawCircle(margin + l * step, margin + l * step, radius, starPaint);
+            canvas.drawCircle(margin + l * step, size - (margin + l * step), radius, starPaint);
+            canvas.drawCircle(size - (margin + l * step), margin + l * step, radius, starPaint);
+            canvas.drawCircle(size - (margin + l * step), size - (margin + l * step), radius, starPaint);
+            canvas.drawCircle(size / 2, size / 2, radius, starPaint);
 
             if (l == 3) {
-                canvas.drawCircle(margin + 3 * step, size / 2, radius, linePaint);
-                canvas.drawCircle(size / 2, margin + 3 * step, radius, linePaint);
-                canvas.drawCircle(size / 2, size - (margin + 3 * step), radius, linePaint);
-                canvas.drawCircle(size - (margin + 3 * step), size / 2, radius, linePaint);
+                canvas.drawCircle(margin + 3 * step, size / 2, radius, starPaint);
+                canvas.drawCircle(size / 2, margin + 3 * step, radius, starPaint);
+                canvas.drawCircle(size / 2, size - (margin + 3 * step), radius, starPaint);
+                canvas.drawCircle(size - (margin + 3 * step), size / 2, radius, starPaint);
             }
         } else if (table != null && table.isRenju()) {
             // 9 star points at {3,7,11}^2 (indices {48,52,56,108,112,116,168,172,176}).
-            linePaint.setStyle(Paint.Style.FILL);
             float dot = margin / 2;
             int[] pts = {3, 7, 11};
             for (int pi : pts) {
                 for (int pj : pts) {
-                    canvas.drawCircle(margin + pj * step, margin + pi * step, dot, linePaint);
+                    canvas.drawCircle(margin + pj * step, margin + pi * step, dot, starPaint);
                 }
             }
         } else {
-            canvas.drawCircle(margin + 6 * step, margin + 6 * step, margin / 2, linePaint);
-            canvas.drawCircle(size - (margin + 6 * step), margin + 6 * step, margin / 2, linePaint);
-            canvas.drawCircle(margin + 6 * step, size - (margin + 6 * step), margin / 2, linePaint);
-            canvas.drawCircle(size - (margin + 6 * step), size - (margin + 6 * step), margin / 2, linePaint);
-            canvas.drawCircle(size / 2, size / 2, margin / 2, linePaint);
+            canvas.drawCircle(margin + 6 * step, margin + 6 * step, BoardGridPaint.starRadius(step), starPaint);
+            canvas.drawCircle(size - (margin + 6 * step), margin + 6 * step, BoardGridPaint.starRadius(step), starPaint);
+            canvas.drawCircle(margin + 6 * step, size - (margin + 6 * step), BoardGridPaint.starRadius(step), starPaint);
+            canvas.drawCircle(size - (margin + 6 * step), size - (margin + 6 * step), BoardGridPaint.starRadius(step), starPaint);
+            canvas.drawCircle(size / 2, size / 2, BoardGridPaint.starRadius(step), starPaint);
         }
         if (table != null) {
             for (byte i = 0; i < gridSize; i++) {

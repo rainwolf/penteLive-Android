@@ -50,7 +50,7 @@ public class DBBoardView extends View {
             swap2KeryoColor = Color.parseColor("#50C878");
     /** Live BoardView goColor / renjuColor; literal so they hold in JVM tests too. */
     public final int goColor = 0xFFFAC832, renjuColor = 0xFFD98880;
-    private final Paint blackPaint = makePaint(blackColor);
+    private Paint gridPaint, borderPaint, starPaint;
     private final Paint whitePaint = makePaint(whiteColor);
     private final Paint pentePaint = makePaint(penteColor);
     private final Paint keryoPentePaint = makePaint(keryoPenteColor);
@@ -584,13 +584,17 @@ public class DBBoardView extends View {
     private void drawBoard(Canvas canvas) {
         int n = grid();
         float step = size / n, margin = step / 2;
-        Paint linePaint = blackPaint;
-        linePaint.setStyle(Paint.Style.STROKE);
-        linePaint.setStrokeWidth(2);
-        for (int i = 0; i < n; i++) {
-            canvas.drawLine(margin + step * i, margin, margin + step * i, size - margin, linePaint);
-            canvas.drawLine(margin, margin + step * i, size - margin, margin + step * i, linePaint);
+        if (gridPaint == null) {
+            float d = getResources().getDisplayMetrics().density;
+            gridPaint = BoardGridPaint.line(blackColor, d);
+            borderPaint = BoardGridPaint.border(blackColor, d);
+            starPaint = BoardGridPaint.star(blackColor);
         }
+        for (int i = 1; i < n - 1; i++) {
+            canvas.drawLine(margin + step * i, margin, margin + step * i, size - margin, gridPaint);
+            canvas.drawLine(margin, margin + step * i, size - margin, margin + step * i, gridPaint);
+        }
+        canvas.drawRect(margin, margin, size - margin, size - margin, borderPaint);
         if (dbGameId != null && DbBoardGeometry.filledStarPoints(dbGameId)) {
             Paint dotPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
             dotPaint.setStyle(Paint.Style.FILL);
@@ -600,11 +604,11 @@ public class DBBoardView extends View {
                 canvas.drawCircle(DbBoardGeometry.centre(p % n, size, n), DbBoardGeometry.centre(p / n, size, n), dot, dotPaint);
             }
         } else {
-            canvas.drawCircle(margin + 6 * step, margin + 6 * step, margin / 2, linePaint);
-            canvas.drawCircle(size - (margin + 6 * step), margin + 6 * step, margin / 2, linePaint);
-            canvas.drawCircle(margin + 6 * step, size - (margin + 6 * step), margin / 2, linePaint);
-            canvas.drawCircle(size - (margin + 6 * step), size - (margin + 6 * step), margin / 2, linePaint);
-            canvas.drawCircle(size / 2, size / 2, margin / 2, linePaint);
+            canvas.drawCircle(margin + 6 * step, margin + 6 * step, BoardGridPaint.starRadius(step), starPaint);
+            canvas.drawCircle(size - (margin + 6 * step), margin + 6 * step, BoardGridPaint.starRadius(step), starPaint);
+            canvas.drawCircle(margin + 6 * step, size - (margin + 6 * step), BoardGridPaint.starRadius(step), starPaint);
+            canvas.drawCircle(size - (margin + 6 * step), size - (margin + 6 * step), BoardGridPaint.starRadius(step), starPaint);
+            canvas.drawCircle(size / 2, size / 2, BoardGridPaint.starRadius(step), starPaint);
         }
         for (byte i = 0; i < n; i++) {
             for (byte j = 0; j < n; j++) {

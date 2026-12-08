@@ -44,7 +44,7 @@ public class MMAIBoardView extends View {
             boatColor = Color.parseColor("#25BAFF"),
             openteColor = Color.parseColor("#52be80"),
             connect6Color = Color.parseColor("#EDA3FD");
-    private final Paint blackPaint = makePaint(blackColor);
+    private Paint gridPaint, borderPaint, starPaint;
     private final Paint whitePaint = makePaint(whiteColor);
     private final Paint pentePaint = makePaint(penteColor);
     private final Paint shadowPaint = makePaint(Color.GRAY);
@@ -515,18 +515,22 @@ public class MMAIBoardView extends View {
 
     private void drawBoard(Canvas canvas) {
         float step = size / 19, margin = step / 2;
-        Paint linePaint = blackPaint;
-        linePaint.setStyle(Paint.Style.STROKE);
-        linePaint.setStrokeWidth(2);
-        for (int i = 0; i < 19; i++) {
-            canvas.drawLine(margin + step * i, margin, margin + step * i, size - margin, linePaint);
-            canvas.drawLine(margin, margin + step * i, size - margin, margin + step * i, linePaint);
+        if (gridPaint == null) {
+            float d = getResources().getDisplayMetrics().density;
+            gridPaint = BoardGridPaint.line(blackColor, d);
+            borderPaint = BoardGridPaint.border(blackColor, d);
+            starPaint = BoardGridPaint.star(blackColor);
         }
-        canvas.drawCircle(margin + 6 * step, margin + 6 * step, margin / 2, linePaint);
-        canvas.drawCircle(size - (margin + 6 * step), margin + 6 * step, margin / 2, linePaint);
-        canvas.drawCircle(margin + 6 * step, size - (margin + 6 * step), margin / 2, linePaint);
-        canvas.drawCircle(size - (margin + 6 * step), size - (margin + 6 * step), margin / 2, linePaint);
-        canvas.drawCircle(size / 2, size / 2, margin / 2, linePaint);
+        for (int i = 1; i < 19 - 1; i++) {
+            canvas.drawLine(margin + step * i, margin, margin + step * i, size - margin, gridPaint);
+            canvas.drawLine(margin, margin + step * i, size - margin, margin + step * i, gridPaint);
+        }
+        canvas.drawRect(margin, margin, size - margin, size - margin, borderPaint);
+        canvas.drawCircle(margin + 6 * step, margin + 6 * step, BoardGridPaint.starRadius(step), starPaint);
+        canvas.drawCircle(size - (margin + 6 * step), margin + 6 * step, BoardGridPaint.starRadius(step), starPaint);
+        canvas.drawCircle(margin + 6 * step, size - (margin + 6 * step), BoardGridPaint.starRadius(step), starPaint);
+        canvas.drawCircle(size - (margin + 6 * step), size - (margin + 6 * step), BoardGridPaint.starRadius(step), starPaint);
+        canvas.drawCircle(size / 2, size / 2, BoardGridPaint.starRadius(step), starPaint);
         for (byte i = 0; i < 19; i++) {
             for (byte j = 0; j < 19; j++) {
                 drawStone(canvas, i, j, abstractBoard[i][j]);

@@ -13,4 +13,8 @@
     <!-- Renju DRAW? armed. Material Green 500: dark button label reads ~8:1 against it. -->
     <color name="renju_draw_armed">#4CAF50</color>
     <color name="message_text">#000000</color>
+    <color name="row_highlight">#DEECDE</color>
+    <color name="row_highlight_beginner">#F2F9DE</color>
+    <color name="row_highlight_text">#000000</color>
+    <color name="header_text_on_orange">#000000</color>
 </resources>
