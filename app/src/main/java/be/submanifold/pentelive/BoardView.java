@@ -76,6 +76,7 @@ public class BoardView extends View {
     public int swap2Move3 = -1;
     public boolean swap2WillPass = false;
     public boolean swap2Chosen = false;
+    public boolean inputLocked = false; // true while a submit is in flight: board touches are ignored
     public boolean renjuChosen = false; // true once the SWAP prompt has been answered (don't re-show)
 
     private boolean replayed = false;
@@ -385,6 +386,7 @@ public class BoardView extends View {
 
     @Override
     public boolean onTouchEvent(MotionEvent event) {
+        if (inputLocked) return false;
         // Renju swap decision: the board is locked while the Swap / No swap / Place 10 buttons
         // are up — choose via the buttons only. Ignore all board touches (no zoom, no tracking
         // stone) until a button sets renjuChosen, so nothing carries over into placement.
@@ -816,6 +818,9 @@ public class BoardView extends View {
     // VISIBLE but disabled (alpha 0.5) until the current input is a complete, valid move, then
     // enabled (alpha 1); its text reflects exactly what will be submitted.
     private void styleRenjuSubmit() {
+        if (inputLocked) {
+            return; // a submit is in flight: keep BoardActivity.setSending's disabled "Sending…" state
+        }
         RelativeLayout parentLayout = (RelativeLayout) this.getParent();
         Button submit = parentLayout.findViewById(R.id.submitButton);
         if (submit == null) {

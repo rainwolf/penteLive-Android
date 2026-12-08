@@ -43,6 +43,8 @@ import android.widget.Toast;
 import java.io.IOException;
 
 import be.submanifold.pentelive.net.AuthedHttp;
+import be.submanifold.pentelive.net.NetErrors;
+import be.submanifold.pentelive.net.ServerReply;
 import be.submanifold.pentelive.notes.TbNotes;
 import be.submanifold.pentelive.notes.TbNotesActivity;
 import be.submanifold.pentelive.notes.TbNotesClient;
@@ -111,8 +113,10 @@ public class BoardActivity extends AppCompatActivity {
             if (!game.isActive()) return;
             // PASS = renju move 225 (gridSize*gridSize); plain move, so renjuAction is null.
             // Carries the armed draw offer when DRAW? is toggled on.
-            game.submitMove("225", msg(), null, renjuDrawArmed);
-            finish();
+            sendMove("225", msg(), null, renjuDrawArmed, true, () -> {
+                renjuDrawArmed = false;
+                updateRenjuTbButtons();
+            });
         });
         if (renjuDraw != null) renjuDraw.setOnClickListener(v -> {
             renjuDrawArmed = !renjuDrawArmed;
@@ -126,14 +130,12 @@ public class BoardActivity extends AppCompatActivity {
         if (button != null) button.setOnClickListener(v -> {
             if (game.isRenju() && "SWAP".equals(game.renjuPhase)) {
                 // take over the opponent's side: no stone (server ignores the payload).
-                board.renjuChosen = true;
-                game.submitMove("1", msg(), "swap");
-                finish();
+                // renjuChosen is set only on success, so a failed send keeps the board locked.
+                sendMove("1", msg(), "swap", false, true, () -> board.renjuChosen = true);
                 return;
             }
             if (game.isSwap2()) {
-                game.submitMove("0", ((EditText) messageView.findViewById(R.id.messageInput)).getText().toString());
-                finish();
+                sendMove("0", ((EditText) messageView.findViewById(R.id.messageInput)).getText().toString(), null, false, true, null);
             } else {
                 findViewById(R.id.dPenteLayout).setVisibility(View.INVISIBLE);
                 findViewById(R.id.submitLayout).setVisibility(View.VISIBLE);
@@ -174,8 +176,7 @@ public class BoardActivity extends AppCompatActivity {
                 Toast.makeText(BoardActivity.this, getString(R.string.place_stone_submit),
                         Toast.LENGTH_LONG).show();
             } else {
-                game.submitMove("0", ((EditText) messageView.findViewById(R.id.messageInput)).getText().toString());
-                finish();
+                sendMove("0", ((EditText) messageView.findViewById(R.id.messageInput)).getText().toString(), null, false, true, null);
             }
         });
 
@@ -472,25 +473,114 @@ public class BoardActivity extends AppCompatActivity {
                     moves = "" + board.playedMove;
                 }
 
-                board.renjuBoxRadius = 0;
-                board.renjuOfferMode = false;
-                board.renjuPicks = null;
-                board.renjuSelection = null;
-                game.submitMove(moves, ((EditText) messageView.findViewById(R.id.messageInput)).getText().toString(), renjuAction, renjuDrawArmed);
-                // Offer is one-shot: consumed by the move just sent. Clear the armed state and
-                // resync the DRAW? tint so a subsequent move does not re-offer unintentionally.
-                renjuDrawArmed = false;
-                updateRenjuTbButtons();
-
-                if (PrefUtils.getBooleanFromPrefs(BoardActivity.this, PrefUtils.PREFS_STAYWITHGAME_KEY, false)) {
-                    game.setmGameJson(null);
-                    game.parseGame(board);
-                    ((Button) findViewById(R.id.submitButton)).setText(getString(R.string.submit));
-                } else {
-                    finish();
-                }
+                // The renju staging is cleared only once the server has the move, so a failed
+                // send keeps the picks. The draw offer is one-shot: consumed by the move just
+                // sent, then the DRAW? tint is resynced so the next move does not re-offer.
+                sendMove(moves, ((EditText) messageView.findViewById(R.id.messageInput)).getText().toString(), renjuAction, renjuDrawArmed, false, () -> {
+                    board.renjuBoxRadius = 0;
+                    board.renjuOfferMode = false;
+                    board.renjuPicks = null;
+                    board.renjuSelection = null;
+                    renjuDrawArmed = false;
+                    updateRenjuTbButtons();
+                });
             });
         }
+    }
+
+    /**
+     * Submits a move and keeps the board open until the server answers. On success: onSuccess
+     * runs, then the board closes, or reloads when stay-with-game is on and alwaysClose is false.
+     * On a rejection: the server's text is shown and the game reloaded. On a network failure:
+     * the server is asked whether the move landed before Retry is offered.
+     */
+    public void sendMove(String moves, String message, String renjuAction, boolean drawOffer, boolean alwaysClose, Runnable onSuccess) {
+        setSending(true);
+        game.submitMove(moves, message, renjuAction, drawOffer, result -> {
+            if (isFinishing() || isDestroyed()) return;
+            if (result.isOk()) {
+                submitSucceeded(alwaysClose, onSuccess);
+            } else if (result.kind == ServerReply.Kind.REJECTED) {
+                setSending(false);
+                String text = result.serverText != null ? result.serverText : getString(R.string.err_other);
+                new AlertDialog.Builder(this).setTitle(R.string.move_rejected_title).setMessage(text)
+                        .setPositiveButton(android.R.string.ok, null).show();
+                game.setmGameJson(null);          // server truth wins: reload what the server has
+                game.parseGame(board);
+            } else {
+                // Network failure: the move may still have been applied. Ask the server before offering Retry.
+                verifyThenOffer(moves, message, renjuAction, drawOffer, alwaysClose, onSuccess, result.error);
+            }
+        });
+    }
+
+    private void verifyThenOffer(String moves, String message, String renjuAction, boolean drawOffer,
+                                 boolean alwaysClose, Runnable onSuccess, Throwable error) {
+        setSending(true);                       // stays "Sending…" while checking
+        game.checkMoveApplied(applied -> {
+            if (isFinishing() || isDestroyed()) return;
+            if (Boolean.TRUE.equals(applied)) {  // the server already has it: success, no duplicate send
+                submitSucceeded(alwaysClose, onSuccess);
+                return;
+            }
+            setSending(false);
+            Runnable giveUp = () -> {
+                if (alwaysClose) {               // no staged stone on these paths: show the server's phase again (Go dialog, swap buttons)
+                    game.setmGameJson(null);
+                    game.parseGame(board);
+                }                                // regular submit: staged stone, renju picks, draw toggle and message stay untouched
+            };
+            new AlertDialog.Builder(this).setTitle(R.string.move_not_sent_title)
+                    .setMessage(getString(NetErrors.messageRes(error)))
+                    .setPositiveButton(R.string.retry, (d, w) -> {
+                        if (applied == null) {       // state unknown: check again before re-sending
+                            verifyThenOffer(moves, message, renjuAction, drawOffer, alwaysClose, onSuccess, error);
+                        } else {                     // FALSE: the server definitely does not have it
+                            sendMove(moves, message, renjuAction, drawOffer, alwaysClose, onSuccess);
+                        }
+                    })
+                    .setNegativeButton(android.R.string.cancel, (d, w) -> giveUp.run())
+                    .setOnCancelListener(d -> giveUp.run())
+                    .show();
+        });
+    }
+
+    private void submitSucceeded(boolean alwaysClose, Runnable onSuccess) {
+        setSending(false);
+        if (onSuccess != null) onSuccess.run();
+        ((EditText) messageView.findViewById(R.id.messageInput)).setText("");
+        if (!alwaysClose && PrefUtils.getBooleanFromPrefs(this, PrefUtils.PREFS_STAYWITHGAME_KEY, false)) {
+            game.setmGameJson(null);
+            game.parseGame(board);
+            ((Button) findViewById(R.id.submitButton)).setText(getString(R.string.submit));
+        } else {
+            finish();
+        }
+    }
+
+    // Submit button label saved by setSending(true), restored by setSending(false); null when not sending.
+    private CharSequence labelBeforeSending;
+
+    /** Locks the submit controls and the board while a move is in flight. */
+    private void setSending(boolean sending) {
+        int[] ids = {R.id.submitButton, R.id.renjuPassButton, R.id.renjuDrawButton,
+                R.id.playAsWhiteButton, R.id.playAsBlackButton, R.id.swap2PassButton};
+        for (int id : ids) {
+            View v = findViewById(id);
+            if (v != null) v.setEnabled(!sending);
+        }
+        Button submit = findViewById(R.id.submitButton);
+        if (submit != null) {
+            if (sending) {
+                if (labelBeforeSending == null) labelBeforeSending = submit.getText();
+                submit.setText(R.string.sending);
+            } else if (labelBeforeSending != null) {
+                submit.setText(labelBeforeSending);
+                labelBeforeSending = null;
+            }
+        }
+        board.inputLocked = sending;
+        board.invalidate(); // on unlock, lets the renju submit styling re-grey an incomplete pick set
     }
 
     //This is the handler that will manager to process the broadcast intent

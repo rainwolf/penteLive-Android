@@ -34,6 +34,7 @@ import be.submanifold.pente.rules.Variant;
 import be.submanifold.pente.rules.Variants;
 import be.submanifold.pentelive.net.AuthedHttp;
 import be.submanifold.pentelive.net.PenteUrls;
+import be.submanifold.pentelive.net.ServerReply;
 
 
 /**
@@ -53,6 +54,8 @@ public class Game implements Parcelable {
     private int mNameColor;
     private int mCrown;
     private JsonModels.GameResponse mGameJson;
+    // Fingerprint of mGameJson when the last move was submitted; compared by checkMoveApplied. Not parcelled.
+    private String lastSubmitFingerprint;
     private boolean mActive;
     public boolean dPenteChoice;
 
@@ -462,22 +465,25 @@ public class Game implements Parcelable {
         }
     }
 
-    public class SubmitMoveTask extends BackgroundTask<Void, Boolean> {
+    /** Receives the outcome of a submitted move on the main thread. */
+    public interface SubmitListener {
+        void onSubmitResult(ServerReply result);
+    }
+
+    /** Receives whether the server state changed since the last submit: TRUE, FALSE, or null = unknown. */
+    public interface AppliedListener {
+        void onChecked(Boolean applied);
+    }
+
+    public class SubmitMoveTask extends BackgroundTask<Void, ServerReply> {
 
         private final String move;
         private String message;
         private final String renjuAction;
         private final boolean drawOffer;
+        private final SubmitListener listener;
 
-        SubmitMoveTask(String move, String message) {
-            this(move, message, null);
-        }
-
-        SubmitMoveTask(String move, String message, String renjuAction) {
-            this(move, message, renjuAction, false);
-        }
-
-        SubmitMoveTask(String move, String message, String renjuAction, boolean drawOffer) {
+        SubmitMoveTask(String move, String message, String renjuAction, boolean drawOffer, SubmitListener listener) {
             try {
                 this.message = URLEncoder.encode(message, "UTF-8");
             } catch (UnsupportedEncodingException e) {
@@ -486,30 +492,25 @@ public class Game implements Parcelable {
             this.move = move;
             this.renjuAction = renjuAction;
             this.drawOffer = drawOffer;
+            this.listener = listener;
         }
 
         @Override
-        protected Boolean doInBackground(Void... params) {
-
+        protected ServerReply doInBackground(Void... params) {
             try {
-                AuthedHttp.Reply reply = AuthedHttp.shared().get(
+                // getAllowingErrors: a 4xx/5xx must reach fromMobileReply as a rejection, not throw.
+                AuthedHttp.Reply reply = AuthedHttp.shared().getAllowingErrors(
                         buildSubmitMoveUrl(hideStr, mGameID, move, message, renjuAction, drawOffer));
-                if (reply.code != 200) {
-                    System.out.println("response code for submit was " + reply.code);
-                    return false;
-                }
-
-
-            } catch (IOException e1) {
-                RedactingLog.e(TAG, "submitting the move failed", e1);
-                return false;
+                return ServerReply.fromMobileReply(reply.code, reply.body);
+            } catch (IOException e) {
+                RedactingLog.e(TAG, "submitting the move failed", e);
+                return ServerReply.network(e);
             }
-
-            return true;
         }
 
         @Override
-        protected void onPostExecute(final Boolean success) {
+        protected void onPostExecute(final ServerReply result) {
+            if (listener != null) listener.onSubmitResult(result);
         }
 
         @Override
@@ -689,8 +690,41 @@ public class Game implements Parcelable {
     }
 
     public void submitMove(String move, String message, String renjuAction, boolean drawOffer) {
-        SubmitMoveTask submitTask = new SubmitMoveTask(move, message, renjuAction, drawOffer);
+        submitMove(move, message, renjuAction, drawOffer, null);
+    }
+
+    public void submitMove(String move, String message, String renjuAction, boolean drawOffer, SubmitListener listener) {
+        lastSubmitFingerprint = SubmitCheck.fingerprint(mGameJson);
+        SubmitMoveTask submitTask = new SubmitMoveTask(move, message, renjuAction, drawOffer, listener);
         submitTask.execute((Void) null);
+    }
+
+    /**
+     * Reads the game from the server and reports whether it changed since the last submit.
+     * Leaves mGameJson alone and does not call parseGame.
+     */
+    public void checkMoveApplied(AppliedListener l) {
+        final String before = lastSubmitFingerprint;
+        new BackgroundTask<Void, Boolean>() {
+            @Override
+            protected Boolean doInBackground(Void... params) {
+                try {
+                    AuthedHttp.Reply reply = AuthedHttp.shared().get("/gameServer/mobile/json/game.jsp?gid=" + mGameID);
+                    if (reply.code != 200) {
+                        return null;
+                    }
+                    return SubmitCheck.applied(before, new Gson().fromJson(reply.body, JsonModels.GameResponse.class));
+                } catch (IOException | RuntimeException e) {
+                    RedactingLog.e(TAG, "checking the submitted move failed", e);
+                    return null;
+                }
+            }
+
+            @Override
+            protected void onPostExecute(Boolean applied) {
+                l.onChecked(applied);
+            }
+        }.execute((Void) null);
     }
 
 
@@ -1031,12 +1065,10 @@ public class Game implements Parcelable {
                     p2Stones = getMovesForValue(1).size();
             builder.setMessage(host.getString(R.string.scorestring, p1Territory, p1Stones, p1Stones + p1Territory, p2Territory, p2Stones, p2Territory + p2Stones + 7));
             builder.setPositiveButton(host.getString(R.string.accept), (dialogInterface, i) -> {
-                submitMove("1", "");
-                host.finish();
+                host.sendMove("1", "", null, false, true, null);
             });
             builder.setNegativeButton(host.getString(R.string.reject), (dialogInterface, i) -> {
-                submitMove("0", "");
-                host.finish();
+                host.sendMove("0", "", null, false, true, null);
             });
             AlertDialog dlg = builder.create();
             dlg.setCanceledOnTouchOutside(false);

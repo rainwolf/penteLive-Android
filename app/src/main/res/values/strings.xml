@@ -753,4 +753,7 @@
     <string name="err_session">Your session expired. Sign in again.</string>
     <string name="err_other">Something went wrong. Try again.</string>
     <string name="retry">Retry</string>
+    <string name="sending">Sending…</string>
+    <string name="move_not_sent_title">Move not sent</string>
+    <string name="move_rejected_title">The server didn\'t accept this move</string>
 </resources>
