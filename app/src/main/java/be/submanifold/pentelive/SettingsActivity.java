@@ -2,6 +2,7 @@ package be.submanifold.pentelive;
 
 import android.content.ContentResolver;
 import android.content.Intent;
+import android.view.View;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
@@ -109,6 +110,13 @@ public class SettingsActivity extends AppCompatActivity {
         // X1: notifications are owned by the system; this row shows their state and opens them.
         findViewById(R.id.notificationSettingsButton).setOnClickListener(v -> startActivity(
                 new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())));
+        View deleteAccount = findViewById(R.id.deleteAccountButton);
+        deleteAccount.setVisibility(PentePlayer.shouldTreatAsKid() ? View.GONE : View.VISIBLE);
+        deleteAccount.setOnClickListener(v -> {
+            Intent intent = new Intent(SettingsActivity.this, WebViewActivity.class);
+            intent.putExtra("url", PenteUrls.web("/gameServer/deletePlayer"));
+            startActivity(intent);
+        });
         findViewById(R.id.blockedPlayersButton).setOnClickListener(v ->
                 startActivity(new Intent(SettingsActivity.this, BlockedPlayersActivity.class)));
         findViewById(R.id.kidAccountsButton).setOnClickListener(v ->

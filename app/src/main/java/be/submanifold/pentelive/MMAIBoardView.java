@@ -120,6 +120,15 @@ public class MMAIBoardView extends View {
         return 1 + (i % 2);
     }
 
+    /** True once the human has placed at least one stone in a live game. */
+    public boolean hasGameInProgress() {
+        if (gameOver) return false;
+        for (int i = 1; i < movesList.size(); i++) {   // index 0 is the centre seed
+            if (owner(i) == myColor) return true;
+        }
+        return false;
+    }
+
     // Append one decoded Connect6 AI stone (a raw 0..360 cell index) to the move
     // list. An out-of-range or already-occupied cell means the native engine and
     // this client have desynced (stale/duplicate move, packing bug...) -- there is

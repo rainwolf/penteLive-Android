@@ -327,18 +327,21 @@ public class BoardActivity extends AppCompatActivity {
 
     private void askConfirmation(final boolean trueForResign) {
         final android.app.AlertDialog.Builder builder = new android.app.AlertDialog.Builder(BoardActivity.this);
-        builder.setTitle(getString(R.string.rusure));
-        builder.setPositiveButton(getString(R.string.yes), (dialog, id) -> {
-            if (trueForResign) {
+        if (trueForResign) {
+            builder.setTitle(getString(R.string.resign_confirm_title, game.getOpponentName()));
+            builder.setMessage(R.string.resign_confirm_message);
+            builder.setPositiveButton(R.string.resign_button, (dialog, id) -> {
                 resignTask.execute((Void) null);
-            } else {
+                dialog.dismiss();
+            });
+        } else {
+            builder.setTitle(getString(R.string.cancel_confirm_title, game.getOpponentName()));
+            builder.setPositiveButton(R.string.ask_to_cancel, (dialog, id) -> {
                 cancelTask.execute((Void) null);
-            }
-            dialog.dismiss();
-        });
-        builder.setNegativeButton(getString(R.string.no), (dialog, id) -> dialog.dismiss());
-        builder.setOnDismissListener(arg0 -> {
-        });
+                dialog.dismiss();
+            });
+        }
+        builder.setNegativeButton(R.string.keep_playing, (dialog, id) -> dialog.dismiss());
         final android.app.AlertDialog dialog = builder.show();
     }
 

@@ -637,7 +637,6 @@
     <string name="player_actions">player actions</string>
     <string name="game_actions">game actions</string>
     <string name="game_settings">game settings</string>
-    <string name="fav">fav</string>
     <string name="game_pente" translatable="false">Pente</string>
     <string name="ai_settings">AI settings</string>
 
@@ -780,4 +779,19 @@
     <string name="close">Close</string>
     <string name="notifications_on">Notifications: on</string>
     <string name="notifications_off">Notifications: off</string>
+    <string name="restart_ai_title">Restart this game?</string>
+    <string name="restart_ai_message">The current game will be lost.</string>
+    <string name="restart">Restart</string>
+    <string name="keep_playing">Keep playing</string>
+    <string name="resign_confirm_title">Resign vs %1$s?</string>
+    <string name="resign_confirm_message">This counts as a loss.</string>
+    <string name="resign_button">Resign</string>
+    <string name="cancel_confirm_title">Ask %1$s to cancel this game?</string>
+    <string name="ask_to_cancel">Ask to cancel</string>
+    <string name="message_deleted">Message deleted</string>
+    <string name="delete_message">Delete message</string>
+    <string name="challenge_to_game">Challenge to a game</string>
+    <string name="create_account">Create account</string>
+    <string name="play_without_account">Play without account</string>
+    <string name="delete_account">Delete account</string>
 </resources>

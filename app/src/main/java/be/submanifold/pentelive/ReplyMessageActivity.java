@@ -34,6 +34,7 @@ import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.google.android.material.snackbar.Snackbar;
 import net.yslibrary.android.keyboardvisibilityevent.KeyboardVisibilityEvent;
 import net.yslibrary.android.keyboardvisibilityevent.KeyboardVisibilityEventListener;
 
@@ -59,6 +60,9 @@ public class ReplyMessageActivity extends AppCompatActivity {
     private String subject;
     /** True once the sender is known to be chat-blocked; hides reply UI and the block item. */
     private boolean senderBlocked;
+    private Message message;
+    private boolean deletePending;
+    private Snackbar deleteSnackbar;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -66,7 +70,7 @@ public class ReplyMessageActivity extends AppCompatActivity {
         setContentView(R.layout.activity_reply_message);
         Toolbar toolbar = findViewById(R.id.toolbar);
 
-        final Message message = IntentCompat.getParcelableExtra(getIntent(), "message", Message.class);
+        message = IntentCompat.getParcelableExtra(getIntent(), "message", Message.class);
         recipient = message.getAuthor();
         toolbar.setTitle("To: " + recipient);
         ((EditText) findViewById(R.id.subject)).setText(message.getSubject());
@@ -133,8 +137,16 @@ public class ReplyMessageActivity extends AppCompatActivity {
         toolbar.setOnMenuItemClickListener(menuItem -> {
             int id = menuItem.getItemId();
             if (id == R.id.action_trash) {
-                DeleteMessageTask deleteTask = new DeleteMessageTask(message.getMessageID());
-                deleteTask.execute((Void) null);
+                deletePending = true;
+                deleteSnackbar = Snackbar.make(findViewById(android.R.id.content), R.string.message_deleted, 5000)
+                        .setAction(R.string.undo, v -> deletePending = false)
+                        .addCallback(new Snackbar.Callback() {
+                            @Override
+                            public void onDismissed(Snackbar sb, int event) {
+                                if (event != DISMISS_EVENT_ACTION) commitDelete();
+                            }
+                        });
+                deleteSnackbar.show();
                 return true;
             } else if (id == R.id.action_challenge) {
                 Intent intent = new Intent(getApplicationContext(), InvitationActivity.class);
@@ -166,6 +178,12 @@ public class ReplyMessageActivity extends AppCompatActivity {
 
     }
 
+    private void commitDelete() {
+        if (!deletePending) return;
+        deletePending = false;
+        new DeleteMessageTask(message.getMessageID()).execute((Void) null);
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
@@ -174,6 +192,11 @@ public class ReplyMessageActivity extends AppCompatActivity {
 
     @Override
     protected void onPause() {
+        commitDelete();
+        if (deleteSnackbar != null) {
+            deleteSnackbar.dismiss();
+            deleteSnackbar = null;
+        }
         super.onPause();
         MyApplication.activityPaused();
     }
@@ -448,7 +471,7 @@ public class ReplyMessageActivity extends AppCompatActivity {
 
         @Override
         protected void onPostExecute(final Boolean success) {
-            if (success) {
+            if (success && !isFinishing() && !isDestroyed()) {
                 finish();
             }
         }

@@ -194,20 +194,27 @@ public class LoginActivity extends AppCompatActivity
             findViewById(R.id.registerLayout).setVisibility(View.GONE);
             findViewById(R.id.email).setEnabled(false);
             findViewById(R.id.password).setEnabled(false);
-        } else {
+        } else if (!PrefUtils.getBooleanFromPrefs(LoginActivity.this, PrefUtils.PREFS_NOTREGISTERED_SHOWN_KEY, false) && mAuthTask == null) {
+            PrefUtils.saveBooleanToPrefs(LoginActivity.this, PrefUtils.PREFS_NOTREGISTERED_SHOWN_KEY, true);
             AlertDialog.Builder builder = new AlertDialog.Builder(this);
             builder.setTitle(getString(R.string.not_registered_yet));
             builder.setMessage(getString(R.string.account_needed));
-            builder.setPositiveButton(getString(R.string.play_live_as_guest), (dialogInterface, i) -> {
-                Intent intent = new Intent(getApplicationContext(), LiveGameRoomActivity.class);
-                intent.putExtra("room", new LiveGameRoom("Arena", 15999));
-                startActivity(intent);
+            builder.setPositiveButton(getString(R.string.create_account), (dialogInterface, i) ->
+                    startActivity(new Intent(getApplicationContext(), RegisterActivity.class)));
+            builder.setNeutralButton(getString(R.string.play_without_account), (dialogInterface, i) -> {
+                AlertDialog.Builder pick = new AlertDialog.Builder(LoginActivity.this);
+                pick.setItems(new String[]{getString(R.string.play_live_as_guest), getString(R.string.play_ai)}, (d, which) -> {
+                    if (which == 0) {
+                        Intent intent = new Intent(getApplicationContext(), LiveGameRoomActivity.class);
+                        intent.putExtra("room", new LiveGameRoom("Arena", 15999));
+                        startActivity(intent);
+                    } else {
+                        startActivity(new Intent(getApplicationContext(), MMAIActivity.class));
+                    }
+                });
+                pick.show();
             });
-            builder.setNeutralButton(getString(R.string.play_ai), (dialogInterface, i) -> {
-                Intent intent = new Intent(getApplicationContext(), MMAIActivity.class);
-                startActivity(intent);
-            });
-            builder.setNegativeButton(getString(R.string.register), null);
+            builder.setNegativeButton(getString(R.string.sign_in), null);
 
             AlertDialog dialog = builder.create();
             dialog.show();
@@ -229,6 +236,8 @@ public class LoginActivity extends AppCompatActivity
         if (mAuthTask != null) {
             return;
         }
+
+        PrefUtils.saveBooleanToPrefs(LoginActivity.this, PrefUtils.PREFS_NOTREGISTERED_SHOWN_KEY, true);
 
         // Reset errors.
         mEmailView.setError(null);

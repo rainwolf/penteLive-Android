@@ -344,7 +344,6 @@ An K.o.t.h.-Wettbewerben im Live-Spielmodus nimmt man automatisch teil, sobald m
     <string name="player_actions">Spieleraktionen</string>
     <string name="game_actions">Spielaktionen</string>
     <string name="game_settings">Spieleinstellungen</string>
-    <string name="fav">Fav</string>
     <string name="ai_settings">AI-Einstellungen</string>
     <string name="billing_thank_you">Vielen Dank für deinen Kauf!</string>
     <string name="billing_linked_other_account">Dieser Kauf ist mit einem anderen pente.org-Konto verknüpft.</string>
@@ -478,4 +477,19 @@ An K.o.t.h.-Wettbewerben im Live-Spielmodus nimmt man automatisch teil, sobald m
     <string name="close">Schließen</string>
     <string name="notifications_on">Benachrichtigungen: an</string>
     <string name="notifications_off">Benachrichtigungen: aus</string>
+    <string name="restart_ai_title">Dieses Spiel neu starten?</string>
+    <string name="restart_ai_message">Das aktuelle Spiel geht verloren.</string>
+    <string name="restart">Neu starten</string>
+    <string name="keep_playing">Weiterspielen</string>
+    <string name="resign_confirm_title">Gegen %1$s aufgeben?</string>
+    <string name="resign_confirm_message">Das zählt als Niederlage.</string>
+    <string name="resign_button">Aufgeben</string>
+    <string name="cancel_confirm_title">%1$s bitten, dieses Spiel abzubrechen?</string>
+    <string name="ask_to_cancel">Abbruch erbitten</string>
+    <string name="message_deleted">Nachricht gelöscht</string>
+    <string name="delete_message">Nachricht löschen</string>
+    <string name="challenge_to_game">Zu einem Spiel herausfordern</string>
+    <string name="create_account">Konto erstellen</string>
+    <string name="play_without_account">Ohne Konto spielen</string>
+    <string name="delete_account">Konto löschen</string>
 </resources>
