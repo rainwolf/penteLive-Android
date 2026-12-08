@@ -768,4 +768,16 @@
     <string name="open_invitation_posted">Open invitation posted</string>
     <string name="invitation_not_sent">Invitation not sent</string>
     <string name="more_options">More options</string>
+    <string name="channel_turn">Your move &amp; invitations</string>
+    <string name="channel_messages">Messages</string>
+    <string name="channel_live">Live game alerts</string>
+    <string name="game_no_longer_waiting">That game is no longer waiting on you.</string>
+    <string name="notif_preprompt_title">Get notified when it\'s your move?</string>
+    <string name="notif_preprompt_message">pente.org can tell you when it\'s your turn, when you\'re invited and when you get a message. You can change this any time in system settings.</string>
+    <string name="notif_turn_on">Turn on</string>
+    <string name="not_now">Not now</string>
+    <string name="notif_banner_text">Notifications are off. You won\'t hear when it\'s your move.</string>
+    <string name="close">Close</string>
+    <string name="notifications_on">Notifications: on</string>
+    <string name="notifications_off">Notifications: off</string>
 </resources>

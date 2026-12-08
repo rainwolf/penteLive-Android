@@ -466,4 +466,16 @@ An K.o.t.h.-Wettbewerben im Live-Spielmodus nimmt man automatisch teil, sobald m
     <string name="open_invitation_posted">Offene Einladung veröffentlicht</string>
     <string name="invitation_not_sent">Einladung nicht gesendet</string>
     <string name="more_options">Weitere Optionen</string>
+    <string name="channel_turn">Dein Zug &amp; Einladungen</string>
+    <string name="channel_messages">Nachrichten</string>
+    <string name="channel_live">Live-Spiel-Hinweise</string>
+    <string name="game_no_longer_waiting">Dieses Spiel wartet nicht mehr auf dich.</string>
+    <string name="notif_preprompt_title">Benachrichtigen, wenn du am Zug bist?</string>
+    <string name="notif_preprompt_message">pente.org kann dich benachrichtigen, wenn du am Zug bist, eingeladen wirst oder eine Nachricht bekommst. Du kannst das jederzeit in den Systemeinstellungen ändern.</string>
+    <string name="notif_turn_on">Einschalten</string>
+    <string name="not_now">Nicht jetzt</string>
+    <string name="notif_banner_text">Benachrichtigungen sind aus. Du erfährst nicht, wenn du am Zug bist.</string>
+    <string name="close">Schließen</string>
+    <string name="notifications_on">Benachrichtigungen: an</string>
+    <string name="notifications_off">Benachrichtigungen: aus</string>
 </resources>

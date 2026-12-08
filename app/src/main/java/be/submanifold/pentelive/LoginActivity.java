@@ -61,6 +61,18 @@ public class LoginActivity extends AppCompatActivity
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Warm notification tap: MainActivity is alive, so skip login and bring it to the front
+        // with the route. REORDER_TO_FRONT (no CLEAR_TOP, ledger ruling S4) keeps any board
+        // above it in the back stack, so a staged stone is not lost. Decided at tap time.
+        if (getIntent().hasExtra(NotificationRouting.EXTRA_TYPE) && MyApplication.isMainAlive()) {
+            Intent i = new Intent(this, MainActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                    .putExtra(NotificationRouting.EXTRA_TYPE, getIntent().getStringExtra(NotificationRouting.EXTRA_TYPE))
+                    .putExtra(NotificationRouting.EXTRA_ID, getIntent().getStringExtra(NotificationRouting.EXTRA_ID));
+            startActivity(i);
+            finish();
+            return;
+        }
         setContentView(R.layout.activity_login);
 
 
@@ -438,6 +450,15 @@ public class LoginActivity extends AppCompatActivity
                 Intent intent = new Intent(getApplicationContext(), MainActivity.class);
                 PentePlayer player = new PentePlayer(mEmail, mPassword);
                 intent.putExtra("pentePlayer", player);
+                // Cold notification tap: hand the route to MainActivity once, so a later
+                // re-login from this screen does not route again.
+                Intent own = getIntent();
+                if (own != null && own.hasExtra(NotificationRouting.EXTRA_TYPE)) {
+                    intent.putExtra(NotificationRouting.EXTRA_TYPE, own.getStringExtra(NotificationRouting.EXTRA_TYPE));
+                    intent.putExtra(NotificationRouting.EXTRA_ID, own.getStringExtra(NotificationRouting.EXTRA_ID));
+                    own.removeExtra(NotificationRouting.EXTRA_TYPE);
+                    own.removeExtra(NotificationRouting.EXTRA_ID);
+                }
                 startActivity(intent);
 //                finish();
             } else {

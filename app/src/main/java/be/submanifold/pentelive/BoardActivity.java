@@ -12,6 +12,7 @@ import android.util.DisplayMetrics;
 import android.os.Build;
 import android.os.Bundle;
 
+import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.IntentCompat;
 import androidx.appcompat.app.AlertDialog;
@@ -547,6 +548,7 @@ public class BoardActivity extends AppCompatActivity {
 
     private void submitSucceeded(boolean alwaysClose, Runnable onSuccess) {
         setSending(false);
+        NotificationAsk.markPending(this);   // X1: a sent move is when "your move" alerts start to matter
         if (onSuccess != null) onSuccess.run();
         ((EditText) messageView.findViewById(R.id.messageInput)).setText("");
         if (!alwaysClose && PrefUtils.getBooleanFromPrefs(this, PrefUtils.PREFS_STAYWITHGAME_KEY, false)) {
@@ -842,12 +844,19 @@ public class BoardActivity extends AppCompatActivity {
         super.onResume();
         ContextCompat.registerReceiver((BoardActivity.this), mMessageReceiver, new IntentFilter("unique_name_computer"), ContextCompat.RECEIVER_NOT_EXPORTED);
         MyApplication.activityResumed(this);
+        if (game != null && game.getGameID() != null) {
+            // This game's moves now refresh the board in place, so it needs no system notification.
+            MyApplication.setVisibleGameId(game.getGameID());
+            NotificationManagerCompat.from(this).cancel(
+                    NotificationRouting.notificationId(NotificationRouting.Type.MOVE, game.getGameID()));
+        }
         probeNotes();
     }
 
     @Override
     protected void onPause() {
         super.onPause();
+        MyApplication.setVisibleGameId(null);
         MyApplication.activityPaused();
         (BoardActivity.this).unregisterReceiver(mMessageReceiver);
     }

@@ -295,6 +295,7 @@ public class InvitationActivity extends AppCompatActivity {
             }
             switch (r.kind) {
                 case OK:
+                    NotificationAsk.markPending(InvitationActivity.this);   // X1 trigger
                     if ("".equals(opponentName)) {
                         int remainingCredit = PrefUtils.getIntFromPrefs(InvitationActivity.this, PrefUtils.PREFS_OPENINVITATIONCREDIT_KEY, 2) + 2;
                         PrefUtils.saveIntToPrefs(InvitationActivity.this, PrefUtils.PREFS_OPENINVITATIONCREDIT_KEY, remainingCredit);

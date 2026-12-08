@@ -8,11 +8,14 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Environment;
 import android.provider.MediaStore;
+import android.provider.Settings;
+import android.widget.Button;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.PickVisualMediaRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.NotificationManagerCompat;
 
 import android.os.Bundle;
 
@@ -103,6 +106,9 @@ public class SettingsActivity extends AppCompatActivity {
         findViewById(R.id.subscribeButton).setOnClickListener(v ->
                 startActivity(new Intent(SettingsActivity.this, StoreActivity.class)));
         findViewById(R.id.restorePurchasesButton).setOnClickListener(v -> MyApplication.billing().resync(true));
+        // X1: notifications are owned by the system; this row shows their state and opens them.
+        findViewById(R.id.notificationSettingsButton).setOnClickListener(v -> startActivity(
+                new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())));
         findViewById(R.id.blockedPlayersButton).setOnClickListener(v ->
                 startActivity(new Intent(SettingsActivity.this, BlockedPlayersActivity.class)));
         findViewById(R.id.kidAccountsButton).setOnClickListener(v ->
@@ -147,6 +153,8 @@ public class SettingsActivity extends AppCompatActivity {
         super.onResume();
         MyApplication.activityResumed(this);
         MyApplication.billing().attach(this);
+        ((Button) findViewById(R.id.notificationSettingsButton)).setText(
+                NotificationManagerCompat.from(this).areNotificationsEnabled() ? R.string.notifications_on : R.string.notifications_off);
     }
 
     @Override

@@ -4,8 +4,6 @@ package be.submanifold.pentelive;
  * Created by waliedothman on 12/05/16.
  */
 
-import android.app.Notification;
-import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
@@ -157,137 +155,128 @@ public class MyFcmListenerService extends FirebaseMessagingService {
     // [END receive_message]
 
     /**
-     * Create and show a simple notification containing the received GCM message.
+     * Shows a received push: a system notification (one per game / invitation / message, on its
+     * own channel) unless it is a silent push or the move for the board on screen, plus the
+     * in-app sound and broadcasts while the app is visible.
      *
-     * @param message GCM message received.
+     * @param message FCM message received.
      */
     private void sendNotification(RemoteMessage message) {
-        String from = message.getFrom();
-        Map data = message.getData();
+        Map<String, String> data = message.getData();
+        String messageStr = data.get("message");
+        NotificationRouting.Type t = NotificationRouting.classify(data);
+        String key = NotificationRouting.key(t, data);
+        boolean visible = MyApplication.isActivityVisible();
 
-        String messageStr = (String) data.get("message");
-        boolean silent = "silentNotification".equals(messageStr);
-
-        System.out.println("kitty: " + messageStr);
-
-        String localMsgStr = "";
-        if (messageStr.contains("device has been registered for notifications")) {
-            localMsgStr = getString(R.string.registered_for_notifications);
-        } else if (messageStr.contains("your move")) {
-            String[] splitStr = messageStr.replace("It's your move in a game of ", "").split(" against ");
-            localMsgStr = getString(R.string.is_your_move_against, splitStr[1], splitStr[0]);
-        } else if (messageStr.contains("new message")) {
-            String[] splitStr = messageStr.split(" sent you a new message! ");
-            localMsgStr = getString(R.string.new_message_from, splitStr[0], splitStr[1]);
-        } else if (messageStr.contains("invited you")) {
-            String[] splitStr = messageStr.split(" has invited you to a game of ");
-            localMsgStr = getString(R.string.has_invited_you, splitStr[0], splitStr[1]);
-        } else if (messageStr.contains("Live Game Alert") && messageStr.contains("wants to play live")) {
-            String player = (String) data.get("liveBroadCastPlayer");
-            String game = (String) data.get("liveBroadCastGame");
-            localMsgStr = getString(R.string.live_game_alert, player, game);
+        if (t == NotificationRouting.Type.SILENT) {
+            if (visible) {
+                sendBroadcasts(t, data, null);
+            }
+            return;
         }
 
+        String localMsgStr = bodyText(t, data, messageStr);
+        boolean inAppSoundsOff = PrefUtils.getBooleanFromPrefs(MyApplication.getContext(), PrefUtils.PREFS_INAPPSOUNDSOFF_KEY, false);
+        boolean post = NotificationRouting.shouldPostSystem(t, key, visible, MyApplication.visibleGameId());
 
-        if (!MyApplication.isActivityVisible()) {
+        if (post) {
             Intent intent = new Intent(this, LoginActivity.class);
-            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            PendingIntent pendingIntent = PendingIntent.getActivity(this, 0 /* Request code */, intent,
-                    PendingIntent.FLAG_ONE_SHOT | PendingIntent.FLAG_IMMUTABLE);
+            intent.putExtra(NotificationRouting.EXTRA_TYPE, t.name());
+            intent.putExtra(NotificationRouting.EXTRA_ID, key);
+            // No FLAG_ACTIVITY_CLEAR_TOP (ledger ruling S4): LoginActivity stays at the bottom of
+            // the task, so CLEAR_TOP would destroy a live MainActivity and any board above it.
+            // A warm tap lands on a fresh LoginActivity that forwards to MainActivity at once.
+            int id = NotificationRouting.notificationId(t, key);
+            PendingIntent pendingIntent = PendingIntent.getActivity(this, id, intent,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
-            if (!silent) {
-                Uri notificationSoundUri;
-                String notificationChannel = "";
-                if (messageStr.contains("Live Game Alert") && messageStr.contains("wants to play live")) {
-                    notificationSoundUri = Uri.parse("android.resource://" + getPackageName() + "/" + R.raw.newplayersound);
-                    notificationChannel = "penteLive_livePlay_channel";
-                } else {
-                    notificationSoundUri = Uri.parse("android.resource://" + getPackageName() + "/" + R.raw.pentelivenotificationsound);
-                    notificationChannel = "penteLive_turnBased_channel";
-                }
-                NotificationCompat.Builder notificationBuilder;
-                notificationBuilder = new NotificationCompat.Builder(this, notificationChannel)
-                        .setSmallIcon(R.drawable.ic_radio_button_unchecked)
-                        .setContentTitle("Pente Live")
-//                    .setContentText("")
-                        .setStyle(new androidx.core.app.NotificationCompat.BigTextStyle().bigText(localMsgStr))
-                        .setAutoCancel(true)
-                        .setSound(notificationSoundUri)
-                        .setContentIntent(pendingIntent);
+            Uri notificationSoundUri = soundUri(t);
+            NotificationCompat.Builder notificationBuilder = new NotificationCompat.Builder(this, NotificationRouting.channelFor(t))
+                    .setSmallIcon(R.drawable.ic_radio_button_unchecked)
+                    .setContentTitle("Pente Live")
+                    .setStyle(new NotificationCompat.BigTextStyle().bigText(localMsgStr))
+                    .setAutoCancel(true)
+                    .setSound(notificationSoundUri)
+                    .setSilent(visible && inAppSoundsOff)
+                    .setContentIntent(pendingIntent);
 
-                Notification notification = notificationBuilder.build();
-                notification.sound = notificationSoundUri;
-                notification.defaults = ~Notification.DEFAULT_SOUND;
-
-                NotificationManager notificationManager =
-                        (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-                AudioAttributes att = new AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_NOTIFICATION)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                        .build();
-                NotificationChannel channel = new NotificationChannel(notificationChannel, "penteLive", NotificationManager.IMPORTANCE_DEFAULT);
-                channel.setSound(notificationSoundUri, att);
-                notificationManager.createNotificationChannel(channel);
-
-
-                notificationManager.notify(0 /* ID of notification */, notification);
+            NotificationManager notificationManager =
+                    (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            if (notificationManager != null) {
+                notificationManager.notify(id, notificationBuilder.build());
             }
-        } else {
-            if (!silent) {
-                silent = PrefUtils.getBooleanFromPrefs(MyApplication.getContext(), PrefUtils.PREFS_INAPPSOUNDSOFF_KEY, false);
-            }
-            Uri notificationSoundUri;
-            if (messageStr.contains("Live Game Alert") && messageStr.contains("wants to play live")) {
-                notificationSoundUri = Uri.parse("android.resource://" + getPackageName() + "/" + R.raw.newplayersound);
-            } else {
-                notificationSoundUri = Uri.parse("android.resource://" + getPackageName() + "/" + R.raw.pentelivenotificationsound);
-            }
-            try {
-                if (!silent) {
-                    if (mediaPlayer == null) {
-                        mediaPlayer = new MediaPlayer();
-                    }
-                    if (mediaPlayer.isPlaying()) {
-                        mediaPlayer.reset();
-                    }
-                    mediaPlayer = new MediaPlayer();
-                    mediaPlayer.setDataSource(getApplicationContext(), notificationSoundUri);
-                    AudioAttributes att = new AudioAttributes.Builder()
-                            .setUsage(AudioAttributes.USAGE_NOTIFICATION)
-                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                            .build();
-                    mediaPlayer.setAudioAttributes(att);
-                    mediaPlayer.setOnPreparedListener(mediaPlayer -> mediaPlayer.start());
-                    mediaPlayer.prepare();
-                }
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
-            if (messageStr.contains("your move")) {
-                Intent intent = new Intent("unique_name_computer");
-                intent.setPackage(getPackageName());
-                intent.putExtra("gameID", (String) data.get("gameID"));
-                sendBroadcast(intent);
-
-                intent = new Intent("unique_name");
-                intent.setPackage(getPackageName());
-                //put whatever data you want to send, if any
-                intent.putExtra("message", localMsgStr);
-
-                //send broadcast
-                sendBroadcast(intent);
-            } else {
-                Intent intent = new Intent("unique_name");
-                intent.setPackage(getPackageName());
-                //put whatever data you want to send, if any
-                if (!silent) {
-                    intent.putExtra("message", localMsgStr);
-                }
-
-                //send broadcast
-                sendBroadcast(intent);
-            }
-
+        } else if (visible && !inAppSoundsOff) {
+            playInAppSound(soundUri(t));
         }
+
+        if (visible) {
+            // The home toast would duplicate a heads-up notification, so it only carries the
+            // text when no system notification was posted.
+            sendBroadcasts(t, data, post ? null : localMsgStr);
+        }
+    }
+
+    private String bodyText(NotificationRouting.Type t, Map<String, String> data, String messageStr) {
+        String raw = messageStr == null ? "" : messageStr;
+        String[] p;
+        switch (t) {
+            case MOVE:
+                p = NotificationRouting.moveParts(messageStr);
+                return p == null ? raw : getString(R.string.is_your_move_against, p[1], p[0]);
+            case INVITATION:
+                p = NotificationRouting.inviteParts(messageStr);
+                return p == null ? raw : getString(R.string.has_invited_you, p[0], p[1]);
+            case MESSAGE:
+                p = NotificationRouting.messageParts(messageStr);
+                return p == null ? raw : getString(R.string.new_message_from, p[0], p[1]);
+            case LIVE:
+                String player = data.get("liveBroadCastPlayer");
+                String game = data.get("liveBroadCastGame");
+                return player == null || game == null ? raw : getString(R.string.live_game_alert, player, game);
+            case REGISTERED:
+                return getString(R.string.registered_for_notifications);
+            default:
+                return raw;
+        }
+    }
+
+    private Uri soundUri(NotificationRouting.Type t) {
+        int res = t == NotificationRouting.Type.LIVE ? R.raw.newplayersound : R.raw.pentelivenotificationsound;
+        return Uri.parse("android.resource://" + getPackageName() + "/" + res);
+    }
+
+    private void playInAppSound(Uri notificationSoundUri) {
+        try {
+            if (mediaPlayer != null && mediaPlayer.isPlaying()) {
+                mediaPlayer.reset();
+            }
+            mediaPlayer = new MediaPlayer();
+            mediaPlayer.setDataSource(getApplicationContext(), notificationSoundUri);
+            AudioAttributes att = new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build();
+            mediaPlayer.setAudioAttributes(att);
+            mediaPlayer.setOnPreparedListener(MediaPlayer::start);
+            mediaPlayer.prepare();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    /** In-app broadcasts: board refresh for a move, and the home refresh (+ optional toast text). */
+    private void sendBroadcasts(NotificationRouting.Type t, Map<String, String> data, String toastText) {
+        if (t == NotificationRouting.Type.MOVE && data.get("gameID") != null) {
+            Intent intent = new Intent("unique_name_computer");
+            intent.setPackage(getPackageName());
+            intent.putExtra("gameID", data.get("gameID"));
+            sendBroadcast(intent);
+        }
+        Intent intent = new Intent("unique_name");
+        intent.setPackage(getPackageName());
+        if (toastText != null) {
+            intent.putExtra("message", toastText);
+        }
+        sendBroadcast(intent);
     }
 }

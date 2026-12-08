@@ -56,6 +56,9 @@ public class PrefUtils {
     public static final String PREFS_LASTRATED_KEY = "__LASTRATED__";
     public static final String PREFS_GDPR_KEY = "__GDPR_0__";
     public static final String PREFS_PERSONALIZEDADS_KEY = "__PERSONALIZEDADS__";
+    public static final String PREFS_NOTIF_ASK_PENDING_KEY = "__NOTIFASKPENDING__";
+    public static final String PREFS_NOTIF_PREPROMPT_SHOWN_KEY = "__NOTIFPREPROMPTSHOWN__";
+    public static final String PREFS_NOTIF_BANNER_DISMISSED_KEY = "__NOTIFBANNERDISMISSED__";
 
     private static SharedPreferences defaultPrefs(Context context) {
         // Same file name and mode PreferenceManager.getDefaultSharedPreferences() uses; that API is deprecated.
