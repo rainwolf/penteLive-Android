@@ -571,13 +571,18 @@ public class MainActivity extends AppCompatActivity {
     private void scheduleDecline(Game inv) {
         commitPendingDecline();
         hideRowButtons(viewWithOpenButtons);
-        pendingDeclineSetId = inv.getGameID();
+        final String id = inv.getGameID();
+        pendingDeclineSetId = id;
         declineSnackbar = Snackbar.make(findViewById(R.id.list), R.string.invitation_declined, 5000)
-                .setAction(R.string.undo, v -> pendingDeclineSetId = null)
+                .setAction(R.string.undo, v -> {
+                    if (id.equals(pendingDeclineSetId)) pendingDeclineSetId = null;
+                })
                 .addCallback(new Snackbar.Callback() {
                     @Override
                     public void onDismissed(Snackbar sb, int event) {
-                        if (event != DISMISS_EVENT_ACTION) commitPendingDecline();
+                        // Only commit this snackbar's own decline; a replaced snackbar's
+                        // dismissal must not send the newer pending decline.
+                        if (event != DISMISS_EVENT_ACTION && id.equals(pendingDeclineSetId)) commitPendingDecline();
                     }
                 });
         declineSnackbar.show();
