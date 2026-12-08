@@ -454,4 +454,16 @@ An K.o.t.h.-Wettbewerben im Live-Spielmodus nimmt man automatisch teil, sobald m
     <string name="sending">Wird gesendet…</string>
     <string name="move_not_sent_title">Zug nicht gesendet</string>
     <string name="move_rejected_title">Der Server hat diesen Zug nicht angenommen</string>
+    <string name="you_play_color_order">du spielst %1$s, %2$s</string>
+    <string name="move_order_1st">ziehst zuerst</string>
+    <string name="move_order_2nd">ziehst als Zweites</string>
+    <string name="err_load_games">Deine Spiele konnten nicht geladen werden.</string>
+    <string name="game_started_vs">Spiel gegen %1$s gestartet</string>
+    <string name="open">Öffnen</string>
+    <string name="invitation_declined">Einladung abgelehnt</string>
+    <string name="undo">Rückgängig</string>
+    <string name="invitation_sent_to">Einladung an %1$s gesendet</string>
+    <string name="open_invitation_posted">Offene Einladung veröffentlicht</string>
+    <string name="invitation_not_sent">Einladung nicht gesendet</string>
+    <string name="more_options">Weitere Optionen</string>
 </resources>

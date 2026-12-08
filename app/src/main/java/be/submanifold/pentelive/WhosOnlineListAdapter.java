@@ -125,7 +125,6 @@ public class WhosOnlineListAdapter extends BaseExpandableListAdapter {
             convertView = inflater.inflate(R.layout.dashboardrow_layout, null);
         }
         convertView.findViewById(R.id.acceptButton).setVisibility(View.GONE);
-        convertView.findViewById(R.id.dismissButton).setVisibility(View.GONE);
         convertView.findViewById(R.id.declineButton).setVisibility(View.GONE);
         convertView.findViewById(R.id.blockButton).setVisibility(View.GONE);
         convertView.findViewById(R.id.imageView).setVisibility(View.GONE);

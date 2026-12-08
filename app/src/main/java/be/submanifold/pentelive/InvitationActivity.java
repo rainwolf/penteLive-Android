@@ -4,6 +4,7 @@ import android.content.Context;
 import android.graphics.Color;
 import android.os.Bundle;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 
@@ -16,12 +17,15 @@ import android.widget.Button;
 import android.widget.CompoundButton;
 import android.widget.Spinner;
 import android.widget.TextView;
+import android.widget.Toast;
 import android.widget.ToggleButton;
 
 import java.io.IOException;
 import java.util.ArrayList;
 
 import be.submanifold.pentelive.net.AuthedHttp;
+import be.submanifold.pentelive.net.NetErrors;
+import be.submanifold.pentelive.net.ServerReply;
 
 
 public class InvitationActivity extends AppCompatActivity {
@@ -154,6 +158,7 @@ public class InvitationActivity extends AppCompatActivity {
             String playAs = ((ToggleButton) findViewById(R.id.playAsToggleButton)).isChecked() ? "2" : "1";
             String privateGame = ((ToggleButton) findViewById(R.id.privateToggleButton)).isChecked() ? "Y" : "N";
             SendInvitationTask submitTask = new SendInvitationTask(opponentName, gameType, timeout, rated, restriction, playAs, privateGame);
+            button.setEnabled(false);
             submitTask.execute((Void) null);
         });
 
@@ -244,7 +249,7 @@ public class InvitationActivity extends AppCompatActivity {
         this.gameType = gameType;
     }
 
-    public class SendInvitationTask extends BackgroundTask<Void, Boolean> {
+    public class SendInvitationTask extends BackgroundTask<Void, ServerReply> {
 
         private final String opponentName;
         private final String gameType;
@@ -265,82 +270,71 @@ public class InvitationActivity extends AppCompatActivity {
         }
 
         @Override
-        protected Boolean doInBackground(Void... params) {
-            // TODO: attempt authentication against a network service.
-
+        protected ServerReply doInBackground(Void... params) {
             try {
-//                String urlParameters  = "mobile=&invitee=" + opponentName + "&game=" + gameType +
-//                        "&daysPerMove=" + timeout + "&rated=" + rated +"&invitationRestriction=" +
-//                        restriction + "&playAs=" + playAs + "&privateGame=" + privateGame;
                 String urlParameters = "mobile=&invitee=" + opponentName + "&game=" + gameType +
                         "&daysPerMove=" + timeout + "&rated=" + rated + "&invitationRestriction=" +
                         restriction + "&playAs=" + playAs + "&privateGame=" + privateGame;
-                AuthedHttp.Reply reply = AuthedHttp.shared().postForm("/gameServer/tb/newGame", urlParameters);
-                String output = reply.body;
-
-                if (output.indexOf("Creating set failed: Player not found: " + opponentName) > -1) {
-                    return false;
-                }
-                if (!opponentName.equals("")) {
-                    PrefUtils.savePlayerToPrefs(InvitationActivity.this, opponentName);
-                }
-
-                return true;
-
+                AuthedHttp.Reply reply = AuthedHttp.shared().postFormReturningErrors("/gameServer/tb/newGame", urlParameters, AuthedHttp.DEFAULT_TIMEOUT_MS);
+                // A 302 to empty.jsp is the success answer.
+                return ServerReply.fromMobileReply(reply.code, reply.body);
             } catch (IOException e1) {
                 e1.printStackTrace();
-                return false;
+                return ServerReply.network(e1);
             }
-//            for (String credential : DUMMY_CREDENTIALS) {
-//                String[] pieces = credential.split(":");
-//                if (pieces[0].equals(mEmail)) {
-//                    // Account exists, return true if the password matches.
-//                    return pieces[1].equals(mPassword);
-//                }
-//            }
-
-
-            // TODO: register the new account here.
-//            return true;
         }
 
         @Override
-        protected void onPostExecute(final Boolean success) {
-            if (success) {
-                if ("".equals(opponentName)) {
-                    int remainingCredit = PrefUtils.getIntFromPrefs(InvitationActivity.this, PrefUtils.PREFS_OPENINVITATIONCREDIT_KEY, 2) + 2;
-                    PrefUtils.saveIntToPrefs(InvitationActivity.this, PrefUtils.PREFS_OPENINVITATIONCREDIT_KEY, remainingCredit);
-                } else {
-                    PrefUtils.savePlayerToPrefs(InvitationActivity.this, opponentName);
-                }
-                PrefUtils.saveIntToPrefs(InvitationActivity.this, PrefUtils.PREFS_INVITATIONDAYS_KEY, ((Spinner) findViewById(R.id.timeoutSpinner)).getSelectedItemPosition());
-                PrefUtils.saveIntToPrefs(InvitationActivity.this, PrefUtils.PREFS_INVITATIONGAME_KEY, ((Spinner) findViewById(R.id.gameTypeSpinner)).getSelectedItemPosition());
-                PrefUtils.saveIntToPrefs(InvitationActivity.this, PrefUtils.PREFS_INVITATIONRESTRICTION_KEY, ((Spinner) findViewById(R.id.restrictionSpinner)).getSelectedItemPosition());
-                finish();
-            } else {
-                ((AutoCompleteTextView) findViewById(R.id.opponent)).setError("username does not exist");
+        protected void onPostExecute(final ServerReply r) {
+            Button sendButton = findViewById(R.id.sendInvitationButton);
+            if (sendButton != null) {
+                sendButton.setEnabled(true);
             }
-//            mAuthTask = null;
-//            showProgress(false);
-//
-//            if (success) {
-//                PrefUtils.saveToPrefs(LoginActivity.this, PrefUtils.PREFS_LOGIN_USERNAME_KEY, mEmail);
-//                PrefUtils.saveToPrefs(LoginActivity.this, PrefUtils.PREFS_LOGIN_PASSWORD_KEY, mPassword);
-//                Intent intent = new Intent(getApplicationContext(), MainActivity.class);
-//                PentePlayer player = new PentePlayer(mEmail, mPassword);
-//                intent.putExtra("pentePlayer", player);
-//                startActivity(intent);
-////                finish();
-//            } else {
-//                mPasswordView.setError(getString(R.string.error_incorrect_password));
-//                mPasswordView.requestFocus();
-//            }
-        }
-
-        @Override
-        protected void onCancelled() {
-//            mAuthTask = null;
-//            showProgress(false);
+            if (isFinishing() || isDestroyed()) {
+                return;
+            }
+            switch (r.kind) {
+                case OK:
+                    if ("".equals(opponentName)) {
+                        int remainingCredit = PrefUtils.getIntFromPrefs(InvitationActivity.this, PrefUtils.PREFS_OPENINVITATIONCREDIT_KEY, 2) + 2;
+                        PrefUtils.saveIntToPrefs(InvitationActivity.this, PrefUtils.PREFS_OPENINVITATIONCREDIT_KEY, remainingCredit);
+                    } else {
+                        PrefUtils.savePlayerToPrefs(InvitationActivity.this, opponentName);
+                        MainActivity.sentInvitationToHighlight = opponentName;
+                    }
+                    PrefUtils.saveIntToPrefs(InvitationActivity.this, PrefUtils.PREFS_INVITATIONDAYS_KEY, ((Spinner) findViewById(R.id.timeoutSpinner)).getSelectedItemPosition());
+                    PrefUtils.saveIntToPrefs(InvitationActivity.this, PrefUtils.PREFS_INVITATIONGAME_KEY, ((Spinner) findViewById(R.id.gameTypeSpinner)).getSelectedItemPosition());
+                    PrefUtils.saveIntToPrefs(InvitationActivity.this, PrefUtils.PREFS_INVITATIONRESTRICTION_KEY, ((Spinner) findViewById(R.id.restrictionSpinner)).getSelectedItemPosition());
+                    Toast.makeText(InvitationActivity.this,
+                            opponentName.isEmpty() ? getString(R.string.open_invitation_posted) : getString(R.string.invitation_sent_to, opponentName),
+                            Toast.LENGTH_SHORT).show();
+                    finish();
+                    break;
+                case REJECTED:
+                    if (r.serverText != null && r.serverText.startsWith("Player not found")) {
+                        ((AutoCompleteTextView) findViewById(R.id.opponent)).setError(getString(R.string.no_such_user));
+                    } else {
+                        new AlertDialog.Builder(InvitationActivity.this)
+                                .setTitle(R.string.invitation_not_sent)
+                                .setMessage(r.serverText != null ? r.serverText : getString(R.string.err_other))
+                                .setPositiveButton(android.R.string.ok, null)
+                                .show();
+                    }
+                    break;
+                default:
+                    new AlertDialog.Builder(InvitationActivity.this)
+                            .setTitle(R.string.invitation_not_sent)
+                            .setMessage(NetErrors.messageRes(r.error))
+                            .setPositiveButton(R.string.retry, (d, w) -> {
+                                if (sendButton != null) {
+                                    sendButton.setEnabled(false);
+                                }
+                                new SendInvitationTask(opponentName, gameType, timeout, rated, restriction, playAs, privateGame).execute((Void) null);
+                            })
+                            .setNegativeButton(R.string.cancel, null)
+                            .show();
+                    break;
+            }
         }
     }
 

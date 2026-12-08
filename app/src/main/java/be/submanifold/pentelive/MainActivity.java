@@ -28,6 +28,7 @@ import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.content.res.AppCompatResources;
+import androidx.appcompat.widget.PopupMenu;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.IntentCompat;
@@ -40,6 +41,10 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+
+import be.submanifold.pentelive.net.NetErrors;
+import be.submanifold.pentelive.net.ServerReply;
 
 import be.submanifold.pentelive.blocked.BlockFlow;
 import be.submanifold.pentelive.liveGameRoom.LobbyActivity;
@@ -67,6 +72,11 @@ public class MainActivity extends AppCompatActivity {
     private PenteApi api;
     private PenteApiClient client;
     private PenteApiClient.Cancelable whosOnlineCancelable;
+    private String pendingDeclineSetId;
+    private Snackbar declineSnackbar;
+    /** Set by InvitationActivity after a sent invitation to a named player; the next load highlights that row. */
+    static String sentInvitationToHighlight;
+    private Set<String> sentIdsBeforeSend = new java.util.HashSet<>();
 
 
     @Override
@@ -137,7 +147,6 @@ public class MainActivity extends AppCompatActivity {
 
                 viewWithOpenButtons.findViewById(R.id.acceptButton).setVisibility(View.GONE);
                 viewWithOpenButtons.findViewById(R.id.cancelButton).setVisibility(View.GONE);
-                viewWithOpenButtons.findViewById(R.id.dismissButton).setVisibility(View.GONE);
                 viewWithOpenButtons.findViewById(R.id.declineButton).setVisibility(View.GONE);
                 viewWithOpenButtons.findViewById(R.id.blockButton).setVisibility(View.GONE);
                 viewWithOpenButtons = null;
@@ -169,19 +178,17 @@ public class MainActivity extends AppCompatActivity {
                                         final String finalsetID = setID;
                                         final String finalOpponentName = opponentName;
                                         builder.setPositiveButton(getString(R.string.yes_accept), (dialog, which) -> {
-                                            player.respondInvitation(finalsetID, true, listAdapter);
+                                            acceptInvitation(finalsetID, finalOpponentName);
                                             PrefUtils.savePlayerToPrefs(MainActivity.this, finalOpponentName);
 
                                             viewWithOpenButtons.findViewById(R.id.acceptButton).setVisibility(View.GONE);
                                             viewWithOpenButtons.findViewById(R.id.cancelButton).setVisibility(View.GONE);
-                                            viewWithOpenButtons.findViewById(R.id.dismissButton).setVisibility(View.GONE);
                                             viewWithOpenButtons.findViewById(R.id.declineButton).setVisibility(View.GONE);
                                             viewWithOpenButtons.findViewById(R.id.blockButton).setVisibility(View.GONE);
                                         });
                                         builder.setNeutralButton(getString(R.string.dismiss), (dialog, which) -> {
                                             viewWithOpenButtons.findViewById(R.id.acceptButton).setVisibility(View.GONE);
                                             viewWithOpenButtons.findViewById(R.id.cancelButton).setVisibility(View.GONE);
-                                            viewWithOpenButtons.findViewById(R.id.dismissButton).setVisibility(View.GONE);
                                             viewWithOpenButtons.findViewById(R.id.declineButton).setVisibility(View.GONE);
                                             viewWithOpenButtons.findViewById(R.id.blockButton).setVisibility(View.GONE);
                                         });
@@ -211,12 +218,11 @@ public class MainActivity extends AppCompatActivity {
                                     }
                                 }
                             }
-                            player.respondInvitation(setID, true, listAdapter);
+                            acceptInvitation(setID, opponentName);
                             PrefUtils.savePlayerToPrefs(MainActivity.this, opponentName);
 
                             viewWithOpenButtons.findViewById(R.id.acceptButton).setVisibility(View.GONE);
                             viewWithOpenButtons.findViewById(R.id.cancelButton).setVisibility(View.GONE);
-                            viewWithOpenButtons.findViewById(R.id.dismissButton).setVisibility(View.GONE);
                             viewWithOpenButtons.findViewById(R.id.declineButton).setVisibility(View.GONE);
                             viewWithOpenButtons.findViewById(R.id.blockButton).setVisibility(View.GONE);
                         });
@@ -229,18 +235,24 @@ public class MainActivity extends AppCompatActivity {
                     } else {
                         v.findViewById(R.id.declineButton).setVisibility(View.VISIBLE);
                         Button button = v.findViewById(R.id.declineButton);
-                        button.setOnClickListener(v12 -> player.respondInvitation(player.getInvitations().get(childPosition).getGameID(), false, listAdapter));
+                        button.setOnClickListener(v12 -> scheduleDecline(player.getInvitations().get(childPosition)));
                     }
                     if (v.findViewById(R.id.blockButton).getVisibility() == View.VISIBLE) {
                         v.findViewById(R.id.blockButton).setVisibility(View.GONE);
                     } else {
                         v.findViewById(R.id.blockButton).setVisibility(View.VISIBLE);
+                        // The block button is the row's overflow: it offers "Block player", which keeps its own confirmation.
                         v.findViewById(R.id.blockButton).setOnClickListener(v14 -> {
-                            Game invitation = player.getInvitations().get(childPosition);
-                            final String gameID = invitation.getGameID();
-                            BlockFlow.confirmAndBlock(MainActivity.this, invitation.getOpponentName(),
-                                    true,
-                                    () -> player.respondInvitation(gameID, false, listAdapter));
+                            PopupMenu menu = new PopupMenu(MainActivity.this, v14);
+                            menu.getMenu().add(R.string.block_dialog_title_generic).setOnMenuItemClickListener(item -> {
+                                Game invitation = player.getInvitations().get(childPosition);
+                                final String gameID = invitation.getGameID();
+                                BlockFlow.confirmAndBlock(MainActivity.this, invitation.getOpponentName(),
+                                        true,
+                                        () -> player.respondInvitation(gameID, false, listAdapter));
+                                return true;
+                            });
+                            menu.show();
                         });
                     }
                 }
@@ -253,20 +265,8 @@ public class MainActivity extends AppCompatActivity {
                         button.setOnClickListener(v1 -> player.cancelInvitation(player.getSentInvitations().get(childPosition).getGameID(), listAdapter));
                     }
                 }
-                if (v.findViewById(R.id.dismissButton).getVisibility() == View.VISIBLE) {
-                    v.findViewById(R.id.dismissButton).setVisibility(View.GONE);
-                } else {
-                    v.findViewById(R.id.dismissButton).setVisibility(View.VISIBLE);
-                    viewWithOpenButtons = v;
-                    Button button = v.findViewById(R.id.dismissButton);
-                    button.setOnClickListener(view -> {
-                        viewWithOpenButtons.findViewById(R.id.acceptButton).setVisibility(View.GONE);
-                        viewWithOpenButtons.findViewById(R.id.cancelButton).setVisibility(View.GONE);
-                        viewWithOpenButtons.findViewById(R.id.declineButton).setVisibility(View.GONE);
-                        viewWithOpenButtons.findViewById(R.id.blockButton).setVisibility(View.GONE);
-                        viewWithOpenButtons.findViewById(R.id.dismissButton).setVisibility(View.GONE);
-                    });
-                }
+                // A second tap on the row collapses its buttons (the accept/decline/cancel toggles above).
+                viewWithOpenButtons = v;
             }
             if (groupPosition == DashboardListAdapter.ACTIVEGAMESGROUP || groupPosition == DashboardListAdapter.NONACTIVEGAMESGROUP) {
                 Game game;
@@ -463,7 +463,11 @@ public class MainActivity extends AppCompatActivity {
         MyApplication.activityResumed(this);
         boolean loadAvatars = PrefUtils.getBooleanFromPrefs(MainActivity.this, PrefUtils.PREFS_LOADAVATARS_KEY, false),
                 showOnlyTB = PrefUtils.getBooleanFromPrefs(MainActivity.this, PrefUtils.PREFS_TBONLY_KEY, false);
-        this.player.loadPlayer(this.listAdapter, loadAvatars, showOnlyTB);
+        this.player.loadPlayer(this.listAdapter, loadAvatars, showOnlyTB, result -> {
+            if (isFinishing() || isDestroyed()) return;
+            if (result == PentePlayer.LoadResult.FAILED) showLoadError();
+            if (result == PentePlayer.LoadResult.OK) highlightSentInvitation();
+        });
         ContextCompat.registerReceiver((MainActivity.this), mMessageReceiver, new IntentFilter("unique_name"), ContextCompat.RECEIVER_NOT_EXPORTED);
         MyApplication.billing().attach(this);
         MyApplication.billing().resync(false);
@@ -471,6 +475,12 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onPause() {
+        commitPendingDecline();
+        if (declineSnackbar != null) {
+            declineSnackbar.dismiss();
+            declineSnackbar = null;
+        }
+        sentIdsBeforeSend = InvitationOutcome.gameIds(player.getSentInvitations(), null);
         super.onPause();
         MyApplication.activityPaused();
         (MainActivity.this).unregisterReceiver(mMessageReceiver);
@@ -491,9 +501,106 @@ public class MainActivity extends AppCompatActivity {
     private void refreshPlayer() {
         boolean loadAvatars = PrefUtils.getBooleanFromPrefs(MainActivity.this, PrefUtils.PREFS_LOADAVATARS_KEY, false),
                 showOnlyTB = PrefUtils.getBooleanFromPrefs(MainActivity.this, PrefUtils.PREFS_TBONLY_KEY, false);
-        player.loadPlayer(listAdapter, loadAvatars, showOnlyTB);
-//        player.loadPlayer(listAdapter, true);
-        swipeRefreshLayout.setRefreshing(false);
+        player.loadPlayer(listAdapter, loadAvatars, showOnlyTB, result -> {
+            if (isFinishing() || isDestroyed()) return;
+            swipeRefreshLayout.setRefreshing(false);
+            if (result == PentePlayer.LoadResult.FAILED) showLoadError();
+            if (result == PentePlayer.LoadResult.OK) highlightSentInvitation();
+        });
+    }
+
+    private void showLoadError() {
+        Snackbar.make(findViewById(R.id.list), R.string.err_load_games, Snackbar.LENGTH_LONG)
+                .setAction(R.string.retry, v -> {
+                    swipeRefreshLayout.setRefreshing(true);
+                    refreshPlayer();
+                }).show();
+    }
+
+    /** After sending an invitation, expands the sent group and selects the new row (open invitations and no match: nothing). */
+    private void highlightSentInvitation() {
+        String opponent = sentInvitationToHighlight;
+        if (opponent == null) return;
+        sentInvitationToHighlight = null;
+        List<Game> sent = player.getSentInvitations();
+        for (int i = 0; sent != null && i < sent.size(); i++) {
+            Game g = sent.get(i);
+            if (!sentIdsBeforeSend.contains(g.getGameID()) && opponent.equalsIgnoreCase(g.getOpponentName())) {
+                ExpandableListView list = findViewById(R.id.list);
+                list.expandGroup(DashboardListAdapter.SENTINVITATIONSGROUP);
+                list.setSelectedChild(DashboardListAdapter.SENTINVITATIONSGROUP, i, true);
+                return;
+            }
+        }
+    }
+
+    private void hideRowButtons(View row) {
+        if (row == null) return;
+        row.findViewById(R.id.acceptButton).setVisibility(View.GONE);
+        row.findViewById(R.id.cancelButton).setVisibility(View.GONE);
+        row.findViewById(R.id.declineButton).setVisibility(View.GONE);
+        row.findViewById(R.id.blockButton).setVisibility(View.GONE);
+    }
+
+    private void acceptInvitation(String setID, String opponentName) {
+        Set<String> before = InvitationOutcome.gameIds(player.getActiveGames(), player.getNonActiveGames());
+        player.respondInvitation(setID, true, listAdapter, r -> {
+            if (isFinishing() || isDestroyed()) return;
+            View list = findViewById(R.id.list);
+            if (r.isOk()) {
+                Game g = InvitationOutcome.findStartedGame(before, player.getActiveGames(), player.getNonActiveGames(), opponentName);
+                Snackbar sb = Snackbar.make(list, getString(R.string.game_started_vs, opponentName), Snackbar.LENGTH_LONG);
+                if (g != null) {
+                    sb.setAction(R.string.open, v -> {
+                        Intent intent = new Intent(getApplicationContext(), BoardActivity.class);
+                        intent.putExtra("game", g);
+                        startActivity(intent);
+                    });
+                }
+                sb.show();
+            } else {
+                String text = r.kind == ServerReply.Kind.REJECTED
+                        ? (r.serverText != null ? r.serverText : getString(R.string.err_other))
+                        : getString(NetErrors.messageRes(r.error));
+                Snackbar.make(list, text, Snackbar.LENGTH_INDEFINITE)
+                        .setAction(R.string.retry, v -> acceptInvitation(setID, opponentName)).show();
+            }
+        });
+    }
+
+    private void scheduleDecline(Game inv) {
+        commitPendingDecline();
+        hideRowButtons(viewWithOpenButtons);
+        pendingDeclineSetId = inv.getGameID();
+        declineSnackbar = Snackbar.make(findViewById(R.id.list), R.string.invitation_declined, 5000)
+                .setAction(R.string.undo, v -> pendingDeclineSetId = null)
+                .addCallback(new Snackbar.Callback() {
+                    @Override
+                    public void onDismissed(Snackbar sb, int event) {
+                        if (event != DISMISS_EVENT_ACTION) commitPendingDecline();
+                    }
+                });
+        declineSnackbar.show();
+    }
+
+    private void commitPendingDecline() {
+        if (pendingDeclineSetId == null) return;
+        final String id = pendingDeclineSetId;
+        pendingDeclineSetId = null;
+        sendDecline(id);
+    }
+
+    private void sendDecline(String id) {
+        player.respondInvitation(id, false, listAdapter, r -> {
+            if (isFinishing() || isDestroyed()) return;
+            if (!r.isOk()) {
+                String text = r.kind == ServerReply.Kind.REJECTED
+                        ? (r.serverText != null ? r.serverText : getString(R.string.err_other))
+                        : getString(NetErrors.messageRes(r.error));
+                Snackbar.make(findViewById(R.id.list), text, Snackbar.LENGTH_INDEFINITE)
+                        .setAction(R.string.retry, v -> sendDecline(id)).show();
+            }
+        });
     }
 
     @Override

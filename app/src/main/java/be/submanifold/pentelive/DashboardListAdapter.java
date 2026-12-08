@@ -248,7 +248,6 @@ public class DashboardListAdapter extends BaseExpandableListAdapter {
             convertView = inflater.inflate(R.layout.dashboardrow_layout, null);
         }
         convertView.findViewById(R.id.acceptButton).setVisibility(View.GONE);
-        convertView.findViewById(R.id.dismissButton).setVisibility(View.GONE);
         convertView.findViewById(R.id.declineButton).setVisibility(View.GONE);
         convertView.findViewById(R.id.blockButton).setVisibility(View.GONE);
         convertView.findViewById(R.id.cancelButton).setVisibility(View.GONE);
@@ -346,12 +345,10 @@ public class DashboardListAdapter extends BaseExpandableListAdapter {
             ratingText = game.getOpponentRating();
         }
         if ((groupPosition == INVITATIONSGROUP || groupPosition == SENTINVITATIONSGROUP || groupPosition == PUBLICINVITATIONSGROUP) && game.getRatedNot().contains("Not ")) {
-            String colorStr;
-            if (game.getMyColor().indexOf("white") == 0) {
-                colorStr = ctx.getString(R.string.white);
-            } else {
-                colorStr = ctx.getString(R.string.black);
-            }
+            String colorWord = game.getMyColor().indexOf("white") == 0 ? ctx.getString(R.string.white) : ctx.getString(R.string.black);
+            int order = StoneSeat.moveOrder(game.getMyColor());
+            String colorStr = order == 0 ? colorWord
+                    : ctx.getString(R.string.you_play_color_order, colorWord, ctx.getString(order == 1 ? R.string.move_order_1st : R.string.move_order_2nd));
             detailText = game.getGameType() + " (" + game.getLocalizedRatedNot() + ", " + colorStr + ") - " + game.getLocalizedTime();
         }
         if (groupPosition == ACTIVEGAMESGROUP || groupPosition == NONACTIVEGAMESGROUP ||
