@@ -332,7 +332,7 @@ public class InvitationActivity extends AppCompatActivity {
                                 }
                                 new SendInvitationTask(opponentName, gameType, timeout, rated, restriction, playAs, privateGame).execute((Void) null);
                             })
-                            .setNegativeButton(R.string.cancel, null)
+                            .setNegativeButton(android.R.string.cancel, null)
                             .show();
                     break;
             }
