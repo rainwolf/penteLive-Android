@@ -103,6 +103,8 @@
             android:focusable="false"
             android:scaleType="centerInside"
             android:src="@drawable/ic_action_more"
+            android:tint="@color/colorPrimary"
+            android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/more_options" />
     </LinearLayout>
 
