@@ -2,6 +2,9 @@ package be.submanifold.pentelive;
 
 import org.junit.Test;
 
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -20,6 +23,7 @@ import static be.submanifold.pentelive.NotificationRouting.moveParts;
 import static be.submanifold.pentelive.NotificationRouting.notificationId;
 import static be.submanifold.pentelive.NotificationRouting.route;
 import static be.submanifold.pentelive.NotificationRouting.shouldPostSystem;
+import static be.submanifold.pentelive.NotificationRouting.tapData;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -108,5 +112,21 @@ public class NotificationRoutingTest {
         assertEquals(Route.HOME, route(Type.MESSAGE, false));
         assertEquals(Route.LOBBY, route(Type.LIVE, false));
         assertEquals(Route.HOME, route(Type.OTHER, false));
+    }
+
+    @Test
+    public void tapDataIsUniquePerPost() {
+        // A tap intent equal (filterEquals) to a cold-start task's root intent only brings the
+        // task to front, so each post needs distinct data.
+        assertNotEquals(tapData(1000L), tapData(1001L));
+        assertTrue(tapData(5L).startsWith("pentelive-notification:"));
+    }
+
+    @Test
+    public void tapIntentCarriesUniqueData() throws Exception {
+        java.nio.file.Path p = Paths.get("src/main/java/be/submanifold/pentelive/MyFcmListenerService.java");
+        if (!Files.exists(p)) p = Paths.get("app").resolve(p);
+        String src = new String(Files.readAllBytes(p), StandardCharsets.UTF_8);
+        assertTrue(src.contains("intent.setData(Uri.parse(NotificationRouting.tapData(System.currentTimeMillis())))"));
     }
 }

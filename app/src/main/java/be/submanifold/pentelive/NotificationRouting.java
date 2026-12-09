@@ -56,6 +56,15 @@ final class NotificationRouting {
         return (t.name() + ":" + key).hashCode();
     }
 
+    /**
+     * Data URI for a tap intent, unique per post. A cold-start tap leaves LoginActivity as the
+     * task root; a later tap whose intent filter-equals that root intent only brings the task to
+     * front (the trampoline never runs), so each tap intent must differ in its data.
+     */
+    static String tapData(long nonce) {
+        return "pentelive-notification:" + nonce;
+    }
+
     static String channelFor(Type t) {
         if (t == Type.LIVE) return CH_LIVE;
         if (t == Type.MESSAGE) return CH_MESSAGES;

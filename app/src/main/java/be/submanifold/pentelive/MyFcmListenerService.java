@@ -183,6 +183,9 @@ public class MyFcmListenerService extends FirebaseMessagingService {
             Intent intent = new Intent(this, LoginActivity.class);
             intent.putExtra(NotificationRouting.EXTRA_TYPE, t.name());
             intent.putExtra(NotificationRouting.EXTRA_ID, key);
+            // Unique data so the tap never matches the root intent of a task a cold-start tap
+            // created (LoginActivity root); otherwise Android just brings that task to front.
+            intent.setData(Uri.parse(NotificationRouting.tapData(System.currentTimeMillis())));
             // No FLAG_ACTIVITY_CLEAR_TOP (ledger ruling S4): LoginActivity stays at the bottom of
             // the task, so CLEAR_TOP would destroy a live MainActivity and any board above it.
             // A warm tap lands on a fresh LoginActivity that forwards to MainActivity at once.
