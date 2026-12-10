@@ -7,6 +7,7 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
@@ -43,9 +44,21 @@ public final class MoveGridAdapter extends RecyclerView.Adapter<MoveGridAdapter.
         MoveGrid.Cell c = cells.get(position);
         h.number.setText(c.number);
         h.label.setText(c.label);
-        h.label.setTextColor(MoveGrid.argb(c.state));
+        h.label.setTextColor(ContextCompat.getColor(h.itemView.getContext(), colorRes(c.state)));
         h.label.setTypeface(null, c.state == MoveGrid.State.CURRENT ? Typeface.BOLD : Typeface.NORMAL);
         h.itemView.setOnClickListener(v -> onCellTap.accept(c.index));
+    }
+
+    /** Theme-aware colour per state (MoveGrid.argb is the light-mode literal and stays for tests). */
+    static int colorRes(MoveGrid.State s) {
+        switch (s) {
+            case CURRENT:
+                return R.color.db_accent;
+            case FUTURE:
+                return R.color.db_move_future;
+            default:
+                return R.color.db_ink;
+        }
     }
 
     @Override

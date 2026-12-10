@@ -85,6 +85,7 @@ public class DbDarkModeResourcesTest {
             assertTrue(q + " secondary", contrast(c.get("db_secondary_text"), bg) >= 4.5);
             assertTrue(q + " secondary alt", contrast(c.get("db_secondary_text_alt"), bg) >= 4.5);
             assertTrue(q + " accent", contrast(c.get("db_accent"), bg) >= 3.0);
+            assertTrue(q + " move future", contrast(c.get("db_move_future"), bg) >= 3.0);
             assertTrue(q + " selected row keeps ink readable", contrast(c.get("db_ink"), c.get("db_chip_selected")) >= 4.5);
         }
     }
