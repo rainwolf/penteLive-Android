@@ -15,6 +15,7 @@ import android.view.inputmethod.EditorInfo;
 import android.widget.AutoCompleteTextView;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.Toast;
 import android.widget.ToggleButton;
 
 import androidx.activity.OnBackPressedCallback;
@@ -192,8 +193,6 @@ public class LoginActivity extends AppCompatActivity
         MyApplication.activityResumed(this);
         if (PrefUtils.getBooleanFromPrefs(LoginActivity.this, PrefUtils.PREFS_REGISTRATIONSUCCESSFUL_KEY, false)) {
             findViewById(R.id.registerLayout).setVisibility(View.GONE);
-            findViewById(R.id.email).setEnabled(false);
-            findViewById(R.id.password).setEnabled(false);
         } else if (!PrefUtils.getBooleanFromPrefs(LoginActivity.this, PrefUtils.PREFS_NOTREGISTERED_SHOWN_KEY, false) && mAuthTask == null) {
             PrefUtils.saveBooleanToPrefs(LoginActivity.this, PrefUtils.PREFS_NOTREGISTERED_SHOWN_KEY, true);
             AlertDialog.Builder builder = new AlertDialog.Builder(this);
@@ -474,6 +473,8 @@ public class LoginActivity extends AppCompatActivity
                 if (wrongUP) {
                     mPasswordView.setError(getString(R.string.error_incorrect_password));
                     mPasswordView.requestFocus();
+                    mPasswordView.selectAll();
+                    Toast.makeText(LoginActivity.this, R.string.error_incorrect_password, Toast.LENGTH_LONG).show();
                 } else {
 //                    Toast toast = Toast.makeText(LoginActivity.this, getString(R.string.error_connecting), Toast.LENGTH_LONG);
 //                    toast.show();
