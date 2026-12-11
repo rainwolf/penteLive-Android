@@ -35,6 +35,7 @@ public class PrefUtils {
     public static final String PREFS_KOTHRESTRICTION_KEY = "__KOTHRESTRICTION__";
     public static final String PREFS_LOADAVATARS_KEY = "__LOADAVATARS__";
     public static final String PREFS_REGISTRATIONSUCCESSFUL_KEY = "__REGISTRATIONSUCCESSFUL__";
+    public static final String PREFS_NOTREGISTERED_SHOWN_KEY = "__NOTREGISTEREDSHOWN__";
     public static final String PREFS_DBGAME_KEY = "__DBGAME__";
     // Set once the stored __DBGAME__ spinner index has been shifted for the two
     // Swap2 entries inserted after O-Pente (every Speed game moved by +2).
@@ -56,6 +57,9 @@ public class PrefUtils {
     public static final String PREFS_LASTRATED_KEY = "__LASTRATED__";
     public static final String PREFS_GDPR_KEY = "__GDPR_0__";
     public static final String PREFS_PERSONALIZEDADS_KEY = "__PERSONALIZEDADS__";
+    public static final String PREFS_NOTIF_ASK_PENDING_KEY = "__NOTIFASKPENDING__";
+    public static final String PREFS_NOTIF_PREPROMPT_SHOWN_KEY = "__NOTIFPREPROMPTSHOWN__";
+    public static final String PREFS_NOTIF_BANNER_DISMISSED_KEY = "__NOTIFBANNERDISMISSED__";
 
     private static SharedPreferences defaultPrefs(Context context) {
         // Same file name and mode PreferenceManager.getDefaultSharedPreferences() uses; that API is deprecated.

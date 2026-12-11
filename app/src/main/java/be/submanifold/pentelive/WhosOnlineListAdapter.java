@@ -125,7 +125,6 @@ public class WhosOnlineListAdapter extends BaseExpandableListAdapter {
             convertView = inflater.inflate(R.layout.dashboardrow_layout, null);
         }
         convertView.findViewById(R.id.acceptButton).setVisibility(View.GONE);
-        convertView.findViewById(R.id.dismissButton).setVisibility(View.GONE);
         convertView.findViewById(R.id.declineButton).setVisibility(View.GONE);
         convertView.findViewById(R.id.blockButton).setVisibility(View.GONE);
         convertView.findViewById(R.id.imageView).setVisibility(View.GONE);
@@ -166,7 +165,7 @@ public class WhosOnlineListAdapter extends BaseExpandableListAdapter {
         ratingText = player.getRating();
         SpannableStringBuilder sb = new SpannableStringBuilder(mainText);
         if (color != 0) {
-            ForegroundColorSpan fcs = new ForegroundColorSpan(color);
+            ForegroundColorSpan fcs = new ForegroundColorSpan(NameStyle.readable(ctx, color, NameStyle.themeBackground(ctx)));
             StyleSpan bss = new StyleSpan(android.graphics.Typeface.BOLD);
             sb.setSpan(fcs, 0, mainText.length(), Spannable.SPAN_INCLUSIVE_INCLUSIVE);
             sb.setSpan(bss, 0, mainText.length(), Spannable.SPAN_INCLUSIVE_INCLUSIVE);

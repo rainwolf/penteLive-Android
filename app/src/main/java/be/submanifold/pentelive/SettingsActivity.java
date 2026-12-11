@@ -2,17 +2,21 @@ package be.submanifold.pentelive;
 
 import android.content.ContentResolver;
 import android.content.Intent;
+import android.view.View;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Environment;
 import android.provider.MediaStore;
+import android.provider.Settings;
+import android.widget.Button;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.PickVisualMediaRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.NotificationManagerCompat;
 
 import android.os.Bundle;
 
@@ -103,8 +107,19 @@ public class SettingsActivity extends AppCompatActivity {
         findViewById(R.id.subscribeButton).setOnClickListener(v ->
                 startActivity(new Intent(SettingsActivity.this, StoreActivity.class)));
         findViewById(R.id.restorePurchasesButton).setOnClickListener(v -> MyApplication.billing().resync(true));
+        // X1: notifications are owned by the system; this row shows their state and opens them.
+        findViewById(R.id.notificationSettingsButton).setOnClickListener(v -> startActivity(
+                new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())));
+        View deleteAccount = findViewById(R.id.deleteAccountButton);
+        deleteAccount.setVisibility(PentePlayer.shouldTreatAsKid() ? View.GONE : View.VISIBLE);
+        deleteAccount.setOnClickListener(v -> {
+            Intent intent = new Intent(SettingsActivity.this, WebViewActivity.class);
+            intent.putExtra("url", PenteUrls.web("/gameServer/deletePlayer"));
+            startActivity(intent);
+        });
         findViewById(R.id.blockedPlayersButton).setOnClickListener(v ->
                 startActivity(new Intent(SettingsActivity.this, BlockedPlayersActivity.class)));
+        findViewById(R.id.kidAccountsButton).setVisibility(PentePlayer.shouldTreatAsKid() ? View.GONE : View.VISIBLE);
         findViewById(R.id.kidAccountsButton).setOnClickListener(v ->
                 startActivity(new Intent(SettingsActivity.this, KidAccountsActivity.class)));
         findViewById(R.id.colorButton).setOnClickListener(v -> {
@@ -147,6 +162,8 @@ public class SettingsActivity extends AppCompatActivity {
         super.onResume();
         MyApplication.activityResumed(this);
         MyApplication.billing().attach(this);
+        ((Button) findViewById(R.id.notificationSettingsButton)).setText(
+                NotificationManagerCompat.from(this).areNotificationsEnabled() ? R.string.notifications_on : R.string.notifications_off);
     }
 
     @Override

@@ -26,6 +26,7 @@ import javax.net.ssl.HttpsURLConnection;
 import be.submanifold.pente.rules.Variants;
 import be.submanifold.pentelive.net.AuthedHttp;
 import be.submanifold.pentelive.net.Forms;
+import be.submanifold.pentelive.net.ServerReply;
 
 /**
  * Created by waliedothman on 10/04/16.
@@ -185,11 +186,10 @@ public class PentePlayer implements Parcelable {
         PentePlayer.onlinePlayerNames = onlinePlayerNames;
     }
 
-    // serverColor arrives as e.g. "white (p1)" or "black (p2)"
+    // serverColor arrives as e.g. "white (p1)" or "black (p2)". It is kept whole so the
+    // move order survives (StoneSeat reads it); callers only test contains("white") / indexOf("white") == 0.
     private static String parseStoneColor(String serverColor) {
-        if (serverColor != null && serverColor.startsWith("white")) return "white";
-        if (serverColor != null && serverColor.startsWith("black")) return "black";
-        return serverColor != null ? serverColor : "";
+        return serverColor != null ? serverColor.trim() : "";
     }
 
     static List<Tournament> tournamentsFrom(JsonModels.IndexResponse json) {
@@ -404,13 +404,32 @@ public class PentePlayer implements Parcelable {
         avatarTask.execute((Void) null);
     }
 
+    /** SKIPPED: no load happened, or its result was discarded (no credentials, or a late reply for a previous account). */
+    public enum LoadResult { OK, FAILED, SKIPPED }
+
+    /** Called exactly once on every exit path of {@link #loadPlayer(DashboardListAdapter, boolean, boolean, LoadListener)}. */
+    public interface LoadListener {
+        void onLoaded(LoadResult result);
+    }
+
+    public interface ReplyListener {
+        void onReply(ServerReply r);
+    }
+
     public void loadPlayer(DashboardListAdapter listAdapter, boolean loadAvatars, boolean showOnlyTB) {
+        loadPlayer(listAdapter, loadAvatars, showOnlyTB, null);
+    }
+
+    public void loadPlayer(DashboardListAdapter listAdapter, boolean loadAvatars, boolean showOnlyTB, LoadListener l) {
         PentePlayer.showOnlyTB = showOnlyTB;
         PentePlayer.loadAvatars = loadAvatars;
         if (mPassword == null || mPlayerName == null) {
+            if (l != null) {
+                l.onLoaded(LoadResult.SKIPPED);
+            }
             return;
         }
-        LoadPlayerTask loadTask = new LoadPlayerTask(mPlayerName, mPassword, listAdapter);
+        LoadPlayerTask loadTask = new LoadPlayerTask(mPlayerName, mPassword, listAdapter, l);
         loadTask.execute((Void) null);
     }
 
@@ -452,7 +471,11 @@ public class PentePlayer implements Parcelable {
     }
 
     public void respondInvitation(String setID, boolean accept, DashboardListAdapter listAdapter) {
-        AcceptDeclineInvitationTask responseTask = new AcceptDeclineInvitationTask(setID, accept, listAdapter);
+        respondInvitation(setID, accept, listAdapter, null);
+    }
+
+    public void respondInvitation(String setID, boolean accept, DashboardListAdapter listAdapter, ReplyListener l) {
+        AcceptDeclineInvitationTask responseTask = new AcceptDeclineInvitationTask(setID, accept, listAdapter, l);
         responseTask.execute((Void) null);
     }
 
@@ -729,11 +752,14 @@ public class PentePlayer implements Parcelable {
 
         private final String mUsername, mPassword;
         private final DashboardListAdapter listAdapter;
+        private final LoadListener listener;
+        private boolean stale;
 
-        LoadPlayerTask(String username, String password, DashboardListAdapter listAdapter) {
+        LoadPlayerTask(String username, String password, DashboardListAdapter listAdapter, LoadListener listener) {
             this.mUsername = username;
             this.mPassword = password;
             this.listAdapter = listAdapter;
+            this.listener = listener;
         }
 
         @Override
@@ -755,6 +781,7 @@ public class PentePlayer implements Parcelable {
 
                 // A late response for a previous account must not overwrite the current login's state.
                 if (!mUsername.equals(mPlayerName)) {
+                    stale = true;
                     return false;
                 }
                 populateFromJson(json);
@@ -774,6 +801,9 @@ public class PentePlayer implements Parcelable {
             if (success) {
                 listAdapter.updateList();
             }
+            if (listener != null) {
+                listener.onLoaded(stale ? LoadResult.SKIPPED : success ? LoadResult.OK : LoadResult.FAILED);
+            }
         }
 
         @Override
@@ -781,42 +811,43 @@ public class PentePlayer implements Parcelable {
         }
     }
 
-    private class AcceptDeclineInvitationTask extends BackgroundTask<Void, Boolean> {
+    private class AcceptDeclineInvitationTask extends BackgroundTask<Void, ServerReply> {
 
         private final String mSetID;
         private final boolean accept;
         private final DashboardListAdapter listAdapter;
+        private final ReplyListener listener;
 
 
-        AcceptDeclineInvitationTask(String setID, boolean accept, DashboardListAdapter listAdapter) {
+        AcceptDeclineInvitationTask(String setID, boolean accept, DashboardListAdapter listAdapter, ReplyListener listener) {
             this.mSetID = setID;
             this.accept = accept;
             this.listAdapter = listAdapter;
+            this.listener = listener;
         }
 
         @Override
-        protected Boolean doInBackground(Void... params) {
+        protected ServerReply doInBackground(Void... params) {
 
             try {
                 String command = this.accept ? "Accept" : "Decline";
-                AuthedHttp.Reply reply = AuthedHttp.shared().get(
+                AuthedHttp.Reply reply = AuthedHttp.shared().getAllowingErrors(
                         "/gameServer/tb/replyInvitation?mobile=&inviteeMessage=&command=" + command + "&sid=" + mSetID);
-
-                System.out.println(reply.body);
-
-
+                return ServerReply.fromMobileReply(reply.code, reply.body);
             } catch (IOException e1) {
                 RedactingLog.e(TAG, "replying to the invitation failed", e1);
-                return false;
+                return ServerReply.network(e1);
             }
-
-            // TODO: register the new account here.
-            return true;
         }
 
         @Override
-        protected void onPostExecute(final Boolean success) {
-            loadPlayer(listAdapter, loadAvatars, showOnlyTB);
+        protected void onPostExecute(final ServerReply result) {
+            // The listener fires after the reload, so a started game is already in the lists.
+            loadPlayer(listAdapter, loadAvatars, showOnlyTB, loadResult -> {
+                if (listener != null) {
+                    listener.onReply(result);
+                }
+            });
         }
 
         @Override

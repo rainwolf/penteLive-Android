@@ -9,4 +9,6 @@
     <color name="db_chip_outline">#565B66</color>
     <color name="db_chip_selected">#26344F</color>
     <color name="db_sheet_background">#1B1D22</color>
+    <color name="db_move_future">#9EA3AD</color>
+    <color name="db_capture_ring">#B5BAC4</color>
 </resources>

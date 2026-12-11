@@ -15,6 +15,7 @@ import android.view.inputmethod.EditorInfo;
 import android.widget.AutoCompleteTextView;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.Toast;
 import android.widget.ToggleButton;
 
 import androidx.activity.OnBackPressedCallback;
@@ -34,6 +35,7 @@ import java.util.Date;
 import be.submanifold.pentelive.liveGameRoom.LiveGameRoom;
 import be.submanifold.pentelive.liveGameRoom.LiveGameRoomActivity;
 import be.submanifold.pentelive.net.AuthedHttp;
+import be.submanifold.pentelive.net.NetErrors;
 import be.submanifold.pentelive.net.LoginResponse;
 
 
@@ -60,6 +62,18 @@ public class LoginActivity extends AppCompatActivity
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Warm notification tap: MainActivity is alive, so skip login and bring it to the front
+        // with the route. REORDER_TO_FRONT (no CLEAR_TOP, ledger ruling S4) keeps any board
+        // above it in the back stack, so a staged stone is not lost. Decided at tap time.
+        if (getIntent().hasExtra(NotificationRouting.EXTRA_TYPE) && MyApplication.isMainAlive()) {
+            Intent i = new Intent(this, MainActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                    .putExtra(NotificationRouting.EXTRA_TYPE, getIntent().getStringExtra(NotificationRouting.EXTRA_TYPE))
+                    .putExtra(NotificationRouting.EXTRA_ID, getIntent().getStringExtra(NotificationRouting.EXTRA_ID));
+            startActivity(i);
+            finish();
+            return;
+        }
         setContentView(R.layout.activity_login);
 
 
@@ -179,22 +193,27 @@ public class LoginActivity extends AppCompatActivity
         MyApplication.activityResumed(this);
         if (PrefUtils.getBooleanFromPrefs(LoginActivity.this, PrefUtils.PREFS_REGISTRATIONSUCCESSFUL_KEY, false)) {
             findViewById(R.id.registerLayout).setVisibility(View.GONE);
-            findViewById(R.id.email).setEnabled(false);
-            findViewById(R.id.password).setEnabled(false);
-        } else {
+        } else if (!PrefUtils.getBooleanFromPrefs(LoginActivity.this, PrefUtils.PREFS_NOTREGISTERED_SHOWN_KEY, false) && mAuthTask == null) {
+            PrefUtils.saveBooleanToPrefs(LoginActivity.this, PrefUtils.PREFS_NOTREGISTERED_SHOWN_KEY, true);
             AlertDialog.Builder builder = new AlertDialog.Builder(this);
             builder.setTitle(getString(R.string.not_registered_yet));
             builder.setMessage(getString(R.string.account_needed));
-            builder.setPositiveButton(getString(R.string.play_live_as_guest), (dialogInterface, i) -> {
-                Intent intent = new Intent(getApplicationContext(), LiveGameRoomActivity.class);
-                intent.putExtra("room", new LiveGameRoom("Arena", 15999));
-                startActivity(intent);
+            builder.setPositiveButton(getString(R.string.create_account), (dialogInterface, i) ->
+                    startActivity(new Intent(getApplicationContext(), RegisterActivity.class)));
+            builder.setNeutralButton(getString(R.string.play_without_account), (dialogInterface, i) -> {
+                AlertDialog.Builder pick = new AlertDialog.Builder(LoginActivity.this);
+                pick.setItems(new String[]{getString(R.string.play_live_as_guest), getString(R.string.play_ai)}, (d, which) -> {
+                    if (which == 0) {
+                        Intent intent = new Intent(getApplicationContext(), LiveGameRoomActivity.class);
+                        intent.putExtra("room", new LiveGameRoom("Arena", 15999));
+                        startActivity(intent);
+                    } else {
+                        startActivity(new Intent(getApplicationContext(), MMAIActivity.class));
+                    }
+                });
+                pick.show();
             });
-            builder.setNeutralButton(getString(R.string.play_ai), (dialogInterface, i) -> {
-                Intent intent = new Intent(getApplicationContext(), MMAIActivity.class);
-                startActivity(intent);
-            });
-            builder.setNegativeButton(getString(R.string.register), null);
+            builder.setNegativeButton(getString(R.string.sign_in), null);
 
             AlertDialog dialog = builder.create();
             dialog.show();
@@ -216,6 +235,8 @@ public class LoginActivity extends AppCompatActivity
         if (mAuthTask != null) {
             return;
         }
+
+        PrefUtils.saveBooleanToPrefs(LoginActivity.this, PrefUtils.PREFS_NOTREGISTERED_SHOWN_KEY, true);
 
         // Reset errors.
         mEmailView.setError(null);
@@ -346,6 +367,8 @@ public class LoginActivity extends AppCompatActivity
 
         private String exception = "";
 
+        private IOException failure;
+
         UserLoginTask(String email, String password) {
             mEmail = email;
             mPassword = password;
@@ -392,6 +415,7 @@ public class LoginActivity extends AppCompatActivity
 
             } catch (IOException e1) {
                 RedactingLog.e(TAG, "login request failed", e1);
+                failure = e1;
                 exception = RedactingLog.redacted(e1).toString();
                 return false;
             }
@@ -434,34 +458,43 @@ public class LoginActivity extends AppCompatActivity
                 Intent intent = new Intent(getApplicationContext(), MainActivity.class);
                 PentePlayer player = new PentePlayer(mEmail, mPassword);
                 intent.putExtra("pentePlayer", player);
+                // Cold notification tap: hand the route to MainActivity once, so a later
+                // re-login from this screen does not route again.
+                Intent own = getIntent();
+                if (own != null && own.hasExtra(NotificationRouting.EXTRA_TYPE)) {
+                    intent.putExtra(NotificationRouting.EXTRA_TYPE, own.getStringExtra(NotificationRouting.EXTRA_TYPE));
+                    intent.putExtra(NotificationRouting.EXTRA_ID, own.getStringExtra(NotificationRouting.EXTRA_ID));
+                    own.removeExtra(NotificationRouting.EXTRA_TYPE);
+                    own.removeExtra(NotificationRouting.EXTRA_ID);
+                }
                 startActivity(intent);
 //                finish();
             } else {
                 if (wrongUP) {
                     mPasswordView.setError(getString(R.string.error_incorrect_password));
                     mPasswordView.requestFocus();
+                    mPasswordView.selectAll();
+                    Toast.makeText(LoginActivity.this, R.string.error_incorrect_password, Toast.LENGTH_LONG).show();
                 } else {
 //                    Toast toast = Toast.makeText(LoginActivity.this, getString(R.string.error_connecting), Toast.LENGTH_LONG);
 //                    toast.show();
 
                     AlertDialog.Builder builder = new AlertDialog.Builder(LoginActivity.this);
                     builder.setTitle(getString(R.string.connection_wrong));
-                    builder.setPositiveButton(getString(R.string.play_ai), (dialogInterface, i) -> {
+                    builder.setMessage(getString(NetErrors.messageRes(failure)));
+                    builder.setPositiveButton(getString(R.string.retry), (dialogInterface, i) -> attemptLogin());
+                    builder.setNeutralButton(getString(R.string.play_ai), (dialogInterface, i) -> {
                         Intent intent = new Intent(getApplicationContext(), MMAIActivity.class);
                         startActivity(intent);
                     });
-                    builder.setNeutralButton(getString(R.string.send_crash_report), (dialogInterface, i) -> {
+                    builder.setNegativeButton(getString(R.string.send_crash_report), (dialogInterface, i) -> {
                         Intent sendcrash = new Intent(Intent.ACTION_SEND);
                         sendcrash.setType("message/rfc822"); // This line is needed to open the email client
                         sendcrash.putExtra(Intent.EXTRA_EMAIL, new String[]{"rainwolf@submanifold.be"}); // Add the recipient's email
                         sendcrash.putExtra(Intent.EXTRA_SUBJECT, "Login Crash Report");
                         sendcrash.putExtra(Intent.EXTRA_TEXT, exception);
                         startActivity(Intent.createChooser(sendcrash, "Send crash report"));
-//                        Intent intent = new Intent(Intent.ACTION_SEND);
-//                        intent.setType("message/rfc822");
-//                        intent.putExtra(Intent.EXTRA_EMAIL, new String[]{"
                     });
-                    builder.setNegativeButton(getString(R.string.dismiss), null);
 
                     AlertDialog dialog = builder.create();
                     dialog.show();

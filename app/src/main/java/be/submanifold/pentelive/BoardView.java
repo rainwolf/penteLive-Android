@@ -44,7 +44,7 @@ public class BoardView extends View {
             goColor = Color.parseColor("#FAC832"), oPenteColor = Color.parseColor("#52be80"),
             swap2PenteColor = Color.parseColor("#E5AA70"), swap2KeryoColor = Color.parseColor("#50C878"),
             renjuColor = Color.parseColor("#D98880");
-    private final Paint blackPaint = makePaint(blackColor);
+    private Paint gridPaint, borderPaint, starPaint;
     private final Paint shadowPaint = makePaint(Color.BLACK);
 
     private float size;
@@ -76,6 +76,7 @@ public class BoardView extends View {
     public int swap2Move3 = -1;
     public boolean swap2WillPass = false;
     public boolean swap2Chosen = false;
+    public boolean inputLocked = false; // true while a submit is in flight: board touches are ignored
     public boolean renjuChosen = false; // true once the SWAP prompt has been answered (don't re-show)
 
     private boolean replayed = false;
@@ -385,6 +386,7 @@ public class BoardView extends View {
 
     @Override
     public boolean onTouchEvent(MotionEvent event) {
+        if (inputLocked) return false;
         // Renju swap decision: the board is locked while the Swap / No swap / Place 10 buttons
         // are up — choose via the buttons only. Ignore all board touches (no zoom, no tracking
         // stone) until a button sets renjuChosen, so nothing carries over into placement.
@@ -816,6 +818,9 @@ public class BoardView extends View {
     // VISIBLE but disabled (alpha 0.5) until the current input is a complete, valid move, then
     // enabled (alpha 1); its text reflects exactly what will be submitted.
     private void styleRenjuSubmit() {
+        if (inputLocked) {
+            return; // a submit is in flight: keep BoardActivity.setSending's disabled "Sending…" state
+        }
         RelativeLayout parentLayout = (RelativeLayout) this.getParent();
         Button submit = parentLayout.findViewById(R.id.submitButton);
         if (submit == null) {
@@ -892,46 +897,48 @@ public class BoardView extends View {
     private void drawBoard(Canvas canvas) {
         float step = size / gridSize, margin = step / 2;
 //        canvas.drawPaint(pentePaint);
-        Paint linePaint = blackPaint;
-        linePaint.setStyle(Paint.Style.STROKE);
-        linePaint.setStrokeWidth(2);
-        for (int i = 0; i < gridSize; i++) {
-            canvas.drawLine(margin + step * i, margin, margin + step * i, size - margin, linePaint);
-            canvas.drawLine(margin, margin + step * i, size - margin, margin + step * i, linePaint);
+        if (gridPaint == null) {
+            float d = getResources().getDisplayMetrics().density;
+            gridPaint = BoardGridPaint.line(blackColor, d);
+            borderPaint = BoardGridPaint.border(blackColor, d);
+            starPaint = BoardGridPaint.star(blackColor);
         }
+        for (int i = 1; i < gridSize - 1; i++) {
+            canvas.drawLine(margin + step * i, margin, margin + step * i, size - margin, gridPaint);
+            canvas.drawLine(margin, margin + step * i, size - margin, margin + step * i, gridPaint);
+        }
+        canvas.drawRect(margin, margin, size - margin, size - margin, borderPaint);
         if (game != null && game.isGo()) {
-            linePaint.setStyle(Paint.Style.FILL);
             float radius = margin / 3;
             int l = 3;
             if (game.getGridSize() == 9) {
                 l = 2;
             }
-            canvas.drawCircle(margin + l * step, margin + l * step, radius, linePaint);
-            canvas.drawCircle(margin + l * step, size - (margin + l * step), radius, linePaint);
-            canvas.drawCircle(size - (margin + l * step), margin + l * step, radius, linePaint);
-            canvas.drawCircle(size - (margin + l * step), size - (margin + l * step), radius, linePaint);
-            canvas.drawCircle(size / 2, size / 2, radius, linePaint);
+            canvas.drawCircle(margin + l * step, margin + l * step, radius, starPaint);
+            canvas.drawCircle(margin + l * step, size - (margin + l * step), radius, starPaint);
+            canvas.drawCircle(size - (margin + l * step), margin + l * step, radius, starPaint);
+            canvas.drawCircle(size - (margin + l * step), size - (margin + l * step), radius, starPaint);
+            canvas.drawCircle(size / 2, size / 2, radius, starPaint);
 
             if (l == 3) {
-                canvas.drawCircle(margin + 3 * step, size / 2, radius, linePaint);
-                canvas.drawCircle(size / 2, margin + 3 * step, radius, linePaint);
-                canvas.drawCircle(size / 2, size - (margin + 3 * step), radius, linePaint);
-                canvas.drawCircle(size - (margin + 3 * step), size / 2, radius, linePaint);
+                canvas.drawCircle(margin + 3 * step, size / 2, radius, starPaint);
+                canvas.drawCircle(size / 2, margin + 3 * step, radius, starPaint);
+                canvas.drawCircle(size / 2, size - (margin + 3 * step), radius, starPaint);
+                canvas.drawCircle(size - (margin + 3 * step), size / 2, radius, starPaint);
             }
         } else if (game != null && game.isRenju()) {
-            linePaint.setStyle(Paint.Style.FILL);
             float r = margin / 2;
-            canvas.drawCircle(margin + 3 * step, margin + 3 * step, r, linePaint);
-            canvas.drawCircle(size - (margin + 3 * step), margin + 3 * step, r, linePaint);
-            canvas.drawCircle(margin + 3 * step, size - (margin + 3 * step), r, linePaint);
-            canvas.drawCircle(size - (margin + 3 * step), size - (margin + 3 * step), r, linePaint);
-            canvas.drawCircle(size / 2, size / 2, r, linePaint);
+            canvas.drawCircle(margin + 3 * step, margin + 3 * step, r, starPaint);
+            canvas.drawCircle(size - (margin + 3 * step), margin + 3 * step, r, starPaint);
+            canvas.drawCircle(margin + 3 * step, size - (margin + 3 * step), r, starPaint);
+            canvas.drawCircle(size - (margin + 3 * step), size - (margin + 3 * step), r, starPaint);
+            canvas.drawCircle(size / 2, size / 2, r, starPaint);
         } else {
-            canvas.drawCircle(margin + 6 * step, margin + 6 * step, margin / 2, linePaint);
-            canvas.drawCircle(size - (margin + 6 * step), margin + 6 * step, margin / 2, linePaint);
-            canvas.drawCircle(margin + 6 * step, size - (margin + 6 * step), margin / 2, linePaint);
-            canvas.drawCircle(size - (margin + 6 * step), size - (margin + 6 * step), margin / 2, linePaint);
-            canvas.drawCircle(size / 2, size / 2, margin / 2, linePaint);
+            canvas.drawCircle(margin + 6 * step, margin + 6 * step, BoardGridPaint.starRadius(step), starPaint);
+            canvas.drawCircle(size - (margin + 6 * step), margin + 6 * step, BoardGridPaint.starRadius(step), starPaint);
+            canvas.drawCircle(margin + 6 * step, size - (margin + 6 * step), BoardGridPaint.starRadius(step), starPaint);
+            canvas.drawCircle(size - (margin + 6 * step), size - (margin + 6 * step), BoardGridPaint.starRadius(step), starPaint);
+            canvas.drawCircle(size / 2, size / 2, BoardGridPaint.starRadius(step), starPaint);
         }
         // Renju opening placement stays constrained to the central (2r+1)x(2r+1) box
         // (enforced in onTouchEvent), but the box is intentionally not drawn — no visual

@@ -8,4 +8,7 @@
     <color name="db_chip_outline">#C8CCD4</color>
     <color name="db_chip_selected">#E3ECFC</color>
     <color name="db_sheet_background">#FFFFFF</color>
+    <!-- Viewer move grid: not-yet-played moves; dimmer than db_secondary_text so past/current/future stay distinct. -->
+    <color name="db_move_future">#8A8F99</color>
+    <color name="db_capture_ring">#00000000</color>
 </resources>

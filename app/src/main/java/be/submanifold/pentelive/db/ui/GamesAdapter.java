@@ -12,6 +12,7 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.time.ZonedDateTime;
@@ -97,6 +98,15 @@ public final class GamesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
         h.itemView.setOnClickListener(v -> onGameTap.accept(g));
     }
 
+    /** Name colour readable on the DB sheet: ink when no donor colour, else donor colour lifted in night mode. */
+    static int nameOnSheet(Context c, int nameColor) {
+        int sheet = ContextCompat.getColor(c, R.color.db_sheet_background);
+        if (nameColor == 0) {
+            return ContextCompat.getColor(c, R.color.db_ink);
+        }
+        return NameStyle.readable(c, GameRowFormat.nameArgb(nameColor), sheet);
+    }
+
     static void bindPlayer(Context c, TextView nameView, TextView ratingView, DbDtos.Player p) {
         if (p == null || p.name == null) {
             nameView.setText("?");
@@ -104,7 +114,7 @@ public final class GamesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
             return;
         }
         SpannableStringBuilder name = new SpannableStringBuilder(p.name);
-        name.setSpan(new ForegroundColorSpan(GameRowFormat.nameArgb(p.nameColor)), 0, name.length(),
+        name.setSpan(new ForegroundColorSpan(nameOnSheet(c, p.nameColor)), 0, name.length(),
                 Spannable.SPAN_INCLUSIVE_INCLUSIVE);
         if (GameRowFormat.nameBold(p.nameColor)) {
             name.setSpan(new StyleSpan(Typeface.BOLD), 0, name.length(), Spannable.SPAN_INCLUSIVE_INCLUSIVE);

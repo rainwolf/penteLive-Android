@@ -33,7 +33,11 @@ import be.submanifold.pentelive.RedactingLog;
 public final class AuthedHttp {
 
     private static final String TAG = "AuthedHttp";
-    static final int LOGIN_TIMEOUT_MS = 60_000;
+    /** Read timeout of the plain get/post paths. */
+    public static final int DEFAULT_TIMEOUT_MS = 30_000;
+    /** Connect timeout ceiling: the connect timeout is min(this, the request timeout). */
+    public static final int CONNECT_TIMEOUT_MS = 15_000;
+    static final int LOGIN_TIMEOUT_MS = 30_000;
     private static final String LOGIN_PATH = "/gameServer/login.jsp";
 
     /** The final response of one exchange. */
@@ -77,16 +81,22 @@ public final class AuthedHttp {
     private final Object lock = new Object();
     /** Bumped under {@link #lock} after every successful login; read without it. */
     private volatile int generation = 0;
+    private final int defaultTimeoutMs;
 
     AuthedHttp(BaseUrlProvider urls, Session session, CookieStorage cookies) {
+        this(urls, session, cookies, DEFAULT_TIMEOUT_MS);
+    }
+
+    AuthedHttp(BaseUrlProvider urls, Session session, CookieStorage cookies, int defaultTimeoutMs) {
         this.urls = urls;
         this.session = session;
         this.cookies = cookies;
+        this.defaultTimeoutMs = defaultTimeoutMs;
     }
 
     /** GET {@code pathAndQuery} (e.g. "/gameServer/mobile/json/game.jsp?gid=1"), following redirects. */
     public Reply get(String pathAndQuery) throws IOException {
-        return send(pathAndQuery, () -> exchangeGet(pathAndQuery, false, 0));
+        return send(pathAndQuery, () -> exchangeGet(pathAndQuery, false, defaultTimeoutMs));
     }
 
     /**
@@ -94,10 +104,10 @@ public final class AuthedHttp {
      * of thrown, for endpoints whose JSON error text the UI shows.
      */
     public Reply getAllowingErrors(String pathAndQuery) throws IOException {
-        return send(pathAndQuery, () -> exchangeGet(pathAndQuery, true, 0));
+        return send(pathAndQuery, () -> exchangeGet(pathAndQuery, true, defaultTimeoutMs));
     }
 
-    /** As {@link #getAllowingErrors(String)}, with a connect and read timeout of {@code timeoutMs} (0 = none). */
+    /** As {@link #getAllowingErrors(String)}, with a read timeout of {@code timeoutMs} (0 = none) and a connect timeout of at most 15 s. */
     public Reply getAllowingErrors(String pathAndQuery, int timeoutMs) throws IOException {
         return send(pathAndQuery, () -> exchangeGet(pathAndQuery, true, timeoutMs));
     }
@@ -112,12 +122,12 @@ public final class AuthedHttp {
 
     /** POST the form body {@code form} to {@code path}, without following a redirect. */
     public Reply postForm(String path, String form) throws IOException {
-        return send(path, () -> exchangePost(path, form, 0, false, FORM_TYPE));
+        return send(path, () -> exchangePost(path, form, defaultTimeoutMs, false, FORM_TYPE));
     }
 
     /** As {@link #postForm(String, String)}, with a body that is built again for the retry. */
     public Reply postForm(String path, FormSupplier form) throws IOException {
-        return send(path, () -> exchangePost(path, form.form(), 0, false, FORM_TYPE));
+        return send(path, () -> exchangePost(path, form.form(), defaultTimeoutMs, false, FORM_TYPE));
     }
 
     /**
@@ -130,7 +140,7 @@ public final class AuthedHttp {
     public Reply postFormAllowingErrors(String path, String form) throws IOException {
         return send(path, () -> exchangePost(path,
                 form + "&" + Forms.encode("name2", session.name(), "password2", session.password()),
-                0, true, FORM_TYPE));
+                defaultTimeoutMs, true, FORM_TYPE));
     }
 
     /**
@@ -258,7 +268,8 @@ public final class AuthedHttp {
     }
 
     /**
-     * @param timeoutMs connect and read timeout; 0 keeps HttpURLConnection's default (none)
+     * @param timeoutMs read timeout, and the connect timeout capped at {@link #CONNECT_TIMEOUT_MS};
+     *     0 keeps HttpURLConnection's default (none), though no public path passes 0 any more
      * @param allowErrors return a 4xx/5xx response instead of throwing
      */
     private Reply exchangePost(String path, String form, int timeoutMs, boolean allowErrors,
@@ -279,7 +290,7 @@ public final class AuthedHttp {
 
     private HttpURLConnection open(String pathAndQuery, int timeoutMs) throws IOException {
         HttpURLConnection connection = (HttpURLConnection) new URL(urls.baseUrl() + pathAndQuery).openConnection();
-        connection.setConnectTimeout(timeoutMs);
+        connection.setConnectTimeout(timeoutMs == 0 ? 0 : Math.min(CONNECT_TIMEOUT_MS, timeoutMs));
         connection.setReadTimeout(timeoutMs);
         return connection;
     }

@@ -21,7 +21,7 @@
         android:focusableInTouchMode="true"
         android:layout_alignWithParentIfMissing="true"
         android:layout_height="45dp"
-        android:theme="@style/ThemeOverlay.AppCompat.ActionBar"
+        android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
         app:popupTheme="@style/ThemeOverlay.AppCompat.Light"/>
 
     <TextView

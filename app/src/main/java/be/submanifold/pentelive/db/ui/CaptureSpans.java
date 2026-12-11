@@ -1,8 +1,11 @@
 package be.submanifold.pentelive.db.ui;
 
 import android.content.Context;
+import android.graphics.Color;
 import android.graphics.PorterDuff;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.text.SpannableStringBuilder;
 import android.text.style.ImageSpan;
 
@@ -42,8 +45,21 @@ public final class CaptureSpans {
         if (res == R.drawable.black_nobg) {
             icon.setColorFilter(tint, PorterDuff.Mode.SRC_ATOP);
         }
-        icon.setBounds(0, 0, size, size);
+        Drawable shown = icon;
+        int ringColor = ContextCompat.getColor(context, R.color.db_capture_ring);
+        // Night mode only: a light ring keeps the black stone visible on a dark surface; light mode is untouched.
+        if (res == R.drawable.black_nobg && Color.alpha(ringColor) != 0) {
+            int stroke = Math.max(1, size / 12);
+            GradientDrawable ring = new GradientDrawable();
+            ring.setShape(GradientDrawable.OVAL);
+            ring.setColor(Color.TRANSPARENT);
+            ring.setStroke(stroke, ringColor);
+            LayerDrawable layers = new LayerDrawable(new Drawable[]{ring, icon});
+            layers.setLayerInset(1, stroke, stroke, stroke, stroke);
+            shown = layers;
+        }
+        shown.setBounds(0, 0, size, size);
         sb.append(" ");
-        sb.setSpan(new ImageSpan(icon, ImageSpan.ALIGN_BASELINE), sb.length() - 1, sb.length(), 0);
+        sb.setSpan(new ImageSpan(shown, ImageSpan.ALIGN_BASELINE), sb.length() - 1, sb.length(), 0);
     }
 }

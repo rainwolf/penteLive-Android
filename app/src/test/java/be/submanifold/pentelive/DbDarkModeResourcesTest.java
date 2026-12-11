@@ -85,6 +85,7 @@ public class DbDarkModeResourcesTest {
             assertTrue(q + " secondary", contrast(c.get("db_secondary_text"), bg) >= 4.5);
             assertTrue(q + " secondary alt", contrast(c.get("db_secondary_text_alt"), bg) >= 4.5);
             assertTrue(q + " accent", contrast(c.get("db_accent"), bg) >= 3.0);
+            assertTrue(q + " move future", contrast(c.get("db_move_future"), bg) >= 3.0);
             assertTrue(q + " selected row keeps ink readable", contrast(c.get("db_ink"), c.get("db_chip_selected")) >= 4.5);
         }
     }
@@ -122,6 +123,15 @@ public class DbDarkModeResourcesTest {
         Matcher m = Pattern.compile("android:theme=\"@style/(\\S+?)\"").matcher(sheet);
         assertTrue(m.find());
         assertEquals("ThemeOverlay.AppCompat.DayNight", m.group(1));
+    }
+
+    @Test
+    public void blackCaptureStoneGetsALightRingOnlyInNightMode() throws Exception {
+        Map<String, String> light = colours("values");
+        Map<String, String> night = colours("values-night");
+        assertEquals("#00000000", light.get("db_capture_ring"));
+        assertTrue(contrast(night.get("db_capture_ring"), night.get("db_sheet_background")) >= 3.0);
+        assertTrue(read(new File("src/main/java/be/submanifold/pentelive/db/ui/CaptureSpans.java")).contains("R.color.db_capture_ring"));
     }
 
     @Test

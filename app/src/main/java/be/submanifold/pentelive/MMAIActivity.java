@@ -98,6 +98,13 @@ public class MMAIActivity extends AppCompatActivity {
     private final char[] coordinateLetters = {'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T'};
 
 
+    private void startAiGame(Button b) {
+        b.setText(getString(R.string.restart_game));
+        board.setDifficulty(PrefUtils.getIntFromPrefs(MMAIActivity.this, PrefUtils.PREFS_MMAIDIFFICULTY_KEY, 0) + 1);
+        board.setMyColor((byte) ("white".equals(PrefUtils.getFromPrefs(MMAIActivity.this, PrefUtils.PREFS_MMAICOLOR_KEY, "white")) ? 1 : 2));
+        board.startGame();
+    }
+
     // InflateParams: settingsView is PopupWindow content, no parent at inflation time.
     @SuppressLint("InflateParams")
     @Override
@@ -248,10 +255,16 @@ public class MMAIActivity extends AppCompatActivity {
 
         Button button = findViewById(R.id.startButton);
         if (button != null) button.setOnClickListener(v -> {
-            ((Button) v).setText(getString(R.string.restart_game));
-            board.setDifficulty(PrefUtils.getIntFromPrefs(MMAIActivity.this, PrefUtils.PREFS_MMAIDIFFICULTY_KEY, 0) + 1);
-            board.setMyColor((byte) ("white".equals(PrefUtils.getFromPrefs(MMAIActivity.this, PrefUtils.PREFS_MMAICOLOR_KEY, "white")) ? 1 : 2));
-            board.startGame();
+            if (board.hasGameInProgress()) {
+                new androidx.appcompat.app.AlertDialog.Builder(MMAIActivity.this)
+                        .setTitle(R.string.restart_ai_title)
+                        .setMessage(R.string.restart_ai_message)
+                        .setPositiveButton(R.string.restart, (d, which) -> startAiGame((Button) v))
+                        .setNegativeButton(R.string.keep_playing, null)
+                        .show();
+            } else {
+                startAiGame((Button) v);
+            }
         });
         // The undo button and a swipe left on the board (like iOS) both undo a move. Swipe right does nothing.
         button = findViewById(R.id.backButton);
