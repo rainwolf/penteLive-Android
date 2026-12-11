@@ -126,6 +126,15 @@ public class DbDarkModeResourcesTest {
     }
 
     @Test
+    public void blackCaptureStoneGetsALightRingOnlyInNightMode() throws Exception {
+        Map<String, String> light = colours("values");
+        Map<String, String> night = colours("values-night");
+        assertEquals("#00000000", light.get("db_capture_ring"));
+        assertTrue(contrast(night.get("db_capture_ring"), night.get("db_sheet_background")) >= 3.0);
+        assertTrue(read(new File("src/main/java/be/submanifold/pentelive/db/ui/CaptureSpans.java")).contains("R.color.db_capture_ring"));
+    }
+
+    @Test
     public void filtersSheetUsesADayNightMaterialTheme() throws IOException {
         String styles = read(new File(RES, "values/styles.xml"));
         assertTrue(styles.contains("name=\"Theme.PenteDb.FiltersSheet\" parent=\"Theme.Material3.DayNight.BottomSheetDialog\""));
