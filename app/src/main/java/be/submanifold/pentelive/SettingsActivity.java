@@ -119,7 +119,7 @@ public class SettingsActivity extends AppCompatActivity {
         });
         findViewById(R.id.blockedPlayersButton).setOnClickListener(v ->
                 startActivity(new Intent(SettingsActivity.this, BlockedPlayersActivity.class)));
-        findViewById(R.id.kidAccountsButton).setVisibility(PentePlayer.isKid() ? View.GONE : View.VISIBLE);
+        findViewById(R.id.kidAccountsButton).setVisibility(PentePlayer.shouldTreatAsKid() ? View.GONE : View.VISIBLE);
         findViewById(R.id.kidAccountsButton).setOnClickListener(v ->
                 startActivity(new Intent(SettingsActivity.this, KidAccountsActivity.class)));
         findViewById(R.id.colorButton).setOnClickListener(v -> {

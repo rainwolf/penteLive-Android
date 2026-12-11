@@ -21,7 +21,7 @@ public class KidSettingsLoginSourceTest {
     @Test
     public void settingsHidesKidAccountsButtonForKids() throws IOException {
         assertTrue(read(JAVA + "SettingsActivity.java")
-                .contains("findViewById(R.id.kidAccountsButton).setVisibility(PentePlayer.isKid() ? View.GONE : View.VISIBLE)"));
+                .contains("findViewById(R.id.kidAccountsButton).setVisibility(PentePlayer.shouldTreatAsKid() ? View.GONE : View.VISIBLE)"));
     }
 
     @Test
