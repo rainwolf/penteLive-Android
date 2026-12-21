@@ -9,13 +9,11 @@ final class RenjuSwapWindow {
         return stones == 4;
     }
 
-    /** Box radius for the move placed after "Don't swap"; 0 = whole board. */
-    static int dontSwapBoxRadius(int stones) {
-        return stones >= 5 ? 0 : stones;
-    }
-
-    /** Box radius while renjuPhase is MOVE: 9x9 only for move 5 (4 stones placed). */
-    static int moveBoxRadius(int stones) {
-        return stones == 4 ? 4 : 0;
+    /**
+     * Central-box radius for the next opening move given stones already placed
+     * (server withinOpeningSquare): 1..4 stones -> same radius (3x3..9x9), 5+ (or 0) -> 0 = whole board.
+     */
+    static int openingBoxRadius(int stones) {
+        return stones >= 1 && stones <= 4 ? stones : 0;
     }
 }

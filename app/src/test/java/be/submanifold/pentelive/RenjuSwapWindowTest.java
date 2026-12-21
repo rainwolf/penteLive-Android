@@ -10,26 +10,26 @@ public class RenjuSwapWindowTest {
     @Test
     public void threeStonesNoPlaceTen() {
         assertFalse(RenjuSwapWindow.showPlaceTen(3));
-        assertEquals(3, RenjuSwapWindow.dontSwapBoxRadius(3));
+        assertEquals(3, RenjuSwapWindow.openingBoxRadius(3));
     }
 
     @Test
     public void fourStonesPlaceTenAndRadiusFour() {
         assertTrue(RenjuSwapWindow.showPlaceTen(4));
-        assertEquals(4, RenjuSwapWindow.dontSwapBoxRadius(4));
+        assertEquals(4, RenjuSwapWindow.openingBoxRadius(4));
     }
 
     @Test
     public void fiveStonesNoPlaceTenAndFullBoard() {
         assertFalse(RenjuSwapWindow.showPlaceTen(5));
-        assertEquals(0, RenjuSwapWindow.dontSwapBoxRadius(5));
+        assertEquals(0, RenjuSwapWindow.openingBoxRadius(5));
     }
 
     @Test
-    public void moveBoxRadiusOnlyAtFourStones() {
-        assertEquals(4, RenjuSwapWindow.moveBoxRadius(4));
-        assertEquals(0, RenjuSwapWindow.moveBoxRadius(5));
-        assertEquals(0, RenjuSwapWindow.moveBoxRadius(6));
-        assertEquals(0, RenjuSwapWindow.moveBoxRadius(20));
+    public void openingBoxRadiusOnlyAtFourStones() {
+        for (int n = 1; n <= 4; n++) assertEquals(n, RenjuSwapWindow.openingBoxRadius(n));
+        assertEquals(0, RenjuSwapWindow.openingBoxRadius(5));
+        assertEquals(0, RenjuSwapWindow.openingBoxRadius(6));
+        assertEquals(0, RenjuSwapWindow.openingBoxRadius(20));
     }
 }

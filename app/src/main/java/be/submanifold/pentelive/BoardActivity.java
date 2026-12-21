@@ -163,7 +163,7 @@ public class BoardActivity extends AppCompatActivity {
                 } else {
                     // windows 1-3: place the single bundled stone in the central box. Buttons-
                     // only UI: no instructional toast — the green box overlay shows the legal area.
-                    board.renjuBoxRadius = RenjuSwapWindow.dontSwapBoxRadius(window); // 1/2/3 -> 3x3/5x5/7x7; 5+ -> 0 (full board)
+                    board.renjuBoxRadius = RenjuSwapWindow.openingBoxRadius(window); // 1/2/3 -> 3x3/5x5/7x7; 5+ -> 0 (full board)
                 }
                 // Re-draw so styleRenjuSubmit renders the initial greyed/disabled submit
                 // ("submit 0/10" for offer collection, or "submit" for single placement).

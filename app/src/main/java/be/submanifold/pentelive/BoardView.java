@@ -189,7 +189,7 @@ public class BoardView extends View {
         }
         drawBoard(canvas);
         if (game != null && game.isRenju() && "MOVE".equals(game.renjuPhase)) {
-            renjuBoxRadius = RenjuSwapWindow.moveBoxRadius(game.getMovesList().size());
+            renjuBoxRadius = RenjuSwapWindow.openingBoxRadius(game.getMovesList().size());
         }
         // Drive the TB PASS/DRAW? buttons on every render — poll refresh and stone staging both
         // reach here via invalidate(). Runs regardless of active state so buttons hide off-turn.
