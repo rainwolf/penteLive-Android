@@ -154,7 +154,7 @@ public class BoardActivity extends AppCompatActivity {
                 // reveal the board and submit the placement as a single `move` request
                 findViewById(R.id.dPenteLayout).setVisibility(View.INVISIBLE);
                 findViewById(R.id.submitLayout).setVisibility(View.VISIBLE);
-                if (window >= 4) {
+                if (window == 4) {
                     // move-4 "Don't swap" = Branch A: place your single 5th stone in the central
                     // 9x9 box (radius 4), sent as one `move`. Branch B (offer ten) is the separate
                     // "Place 10" button (swap2PassButton), not this decline path.
@@ -163,7 +163,7 @@ public class BoardActivity extends AppCompatActivity {
                 } else {
                     // windows 1-3: place the single bundled stone in the central box. Buttons-
                     // only UI: no instructional toast — the green box overlay shows the legal area.
-                    board.renjuBoxRadius = window; // 1/2/3 -> 3x3/5x5/7x7
+                    board.renjuBoxRadius = RenjuSwapWindow.openingBoxRadius(window); // 1/2/3 -> 3x3/5x5/7x7; 5+ -> 0 (full board)
                 }
                 // Re-draw so styleRenjuSubmit renders the initial greyed/disabled submit
                 // ("submit 0/10" for offer collection, or "submit" for single placement).
@@ -184,6 +184,7 @@ public class BoardActivity extends AppCompatActivity {
         button = findViewById(R.id.swap2PassButton);
         if (button != null) button.setOnClickListener(v -> {
             if (game.isRenju() && "SWAP".equals(game.renjuPhase)) {
+                if (!RenjuSwapWindow.showPlaceTen(game.getMovesList().size())) return;
                 // move-4 "Place 10" = Branch B: decline the swap and offer ten 5th-move
                 // candidates, submitted as one `move` once the tenth is placed.
                 board.renjuChosen = true;
