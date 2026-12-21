@@ -255,7 +255,7 @@ public class BoardView extends View {
                 // 5th stone) vs Branch B (offer ten), so show the third button "Place 10".
                 // Windows 1-3 have no fork -> only swap / don't-swap.
                 Button renjuPlaceTen = parentLayout.findViewById(R.id.swap2PassButton);
-                if (game.getMovesList().size() >= 4) {
+                if (RenjuSwapWindow.showPlaceTen(game.getMovesList().size())) {
                     renjuPlaceTen.setVisibility(VISIBLE);
                     renjuPlaceTen.setText(getContext().getString(R.string.renju_place_ten));
                 } else {
