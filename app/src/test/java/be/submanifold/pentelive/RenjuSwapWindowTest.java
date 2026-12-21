@@ -26,7 +26,7 @@ public class RenjuSwapWindowTest {
     }
 
     @Test
-    public void openingBoxRadiusOnlyAtFourStones() {
+    public void openingBoxRadiusMatchesServerSquare() {
         for (int n = 1; n <= 4; n++) assertEquals(n, RenjuSwapWindow.openingBoxRadius(n));
         assertEquals(0, RenjuSwapWindow.openingBoxRadius(5));
         assertEquals(0, RenjuSwapWindow.openingBoxRadius(6));
