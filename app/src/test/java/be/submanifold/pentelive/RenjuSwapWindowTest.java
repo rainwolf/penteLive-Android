@@ -24,4 +24,12 @@ public class RenjuSwapWindowTest {
         assertFalse(RenjuSwapWindow.showPlaceTen(5));
         assertEquals(0, RenjuSwapWindow.dontSwapBoxRadius(5));
     }
+
+    @Test
+    public void moveBoxRadiusOnlyAtFourStones() {
+        assertEquals(4, RenjuSwapWindow.moveBoxRadius(4));
+        assertEquals(0, RenjuSwapWindow.moveBoxRadius(5));
+        assertEquals(0, RenjuSwapWindow.moveBoxRadius(6));
+        assertEquals(0, RenjuSwapWindow.moveBoxRadius(20));
+    }
 }

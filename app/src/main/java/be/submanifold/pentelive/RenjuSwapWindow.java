@@ -13,4 +13,9 @@ final class RenjuSwapWindow {
     static int dontSwapBoxRadius(int stones) {
         return stones >= 5 ? 0 : stones;
     }
+
+    /** Box radius while renjuPhase is MOVE: 9x9 only for move 5 (4 stones placed). */
+    static int moveBoxRadius(int stones) {
+        return stones == 4 ? 4 : 0;
+    }
 }
