@@ -176,7 +176,9 @@ public class SettingsActivity extends AppCompatActivity {
                 TextView row = (TextView) super.getView(position, convertView, parent);
                 String name = PentePlayer.mPlayerName;
                 SpannableStringBuilder text = new SpannableStringBuilder("\n" + getItem(position));
-                text.insert(0, NameStyle.colored(context, name, PentePlayer.myColor)); // not append: the color span would grow
+                // without a name color the preview still plays, in the row's own text color
+                int color = PentePlayer.myColor != 0 ? PentePlayer.myColor : row.getCurrentTextColor();
+                text.insert(0, NameStyle.colored(context, name, color)); // not append: the color span would grow
                 text.setSpan(new RelativeSizeSpan(0.8f), name.length() + 1, text.length(), 0);
                 NameEffects.setText(parent, row, text, name.length(), position + 1, String.valueOf(position));
                 return row;
