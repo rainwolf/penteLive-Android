@@ -794,4 +794,15 @@
     <string name="create_account">Create account</string>
     <string name="play_without_account">Play without account</string>
     <string name="delete_account">Delete account</string>
+    <string name="name_effect">Name effect</string>
+    <!-- In the order of the server's ids 1 to 7 -->
+    <string-array name="name_effects_array">
+        <item>Gleam</item>
+        <item>Comet</item>
+        <item>Five in a row</item>
+        <item>Stone drop</item>
+        <item>Sparkle</item>
+        <item>Colour wave</item>
+        <item>No effect</item>
+    </string-array>
 </resources>

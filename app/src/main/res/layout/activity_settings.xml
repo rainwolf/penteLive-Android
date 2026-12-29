@@ -185,9 +185,17 @@
         android:layout_marginTop="5dp"/>
     <Button
         android:layout_width="match_parent"
-        android:id="@+id/avatarButton"
+        android:id="@+id/nameEffectButton"
         android:layout_height="wrap_content"
         android:layout_below="@id/colorButton"
+        android:text="@string/name_effect"
+        android:visibility="gone"
+        android:layout_marginTop="5dp"/>
+    <Button
+        android:layout_width="match_parent"
+        android:id="@+id/avatarButton"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/nameEffectButton"
         android:text="@string/change_avatar"
         android:layout_marginTop="5dp"/>
     <Button

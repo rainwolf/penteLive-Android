@@ -829,7 +829,7 @@ public class MainActivity extends AppCompatActivity {
                 List<KothPlayer> playersList = new ArrayList<>();
                 if (room.players != null) {
                     for (JsonModels.OnlinePlayerEntry entry : room.players) {
-                        KothPlayer kothPlayer = new KothPlayer(entry.name, String.valueOf(entry.rating), "", false, entry.tourneyWinner, entry.color);
+                        KothPlayer kothPlayer = new KothPlayer(entry.name, String.valueOf(entry.rating), "", false, entry.tourneyWinner, entry.color, entry.nameEffect);
                         if (PentePlayer.loadAvatars && kothPlayer.getColor() != 0) {
                             this.player.addUserAvatar(kothPlayer.getName());
                         }

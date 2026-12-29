@@ -14,8 +14,9 @@ public class Message implements Parcelable {
     String mUnread;
     int mNameColor;
     int mCrown;
+    int mNameEffect;
 
-    public Message(String messageID, String author, String subject, String timeStamp, String unread, String nameColor, String crown) {
+    public Message(String messageID, String author, String subject, String timeStamp, String unread, String nameColor, String crown, int nameEffect) {
         this.mMessageID = messageID;
         this.mAuthor = author;
         this.mSubject = subject;
@@ -23,6 +24,7 @@ public class Message implements Parcelable {
         this.mUnread = unread;
         this.mNameColor = Integer.parseInt(nameColor);
         this.mCrown = Integer.parseInt(crown);
+        this.mNameEffect = nameEffect;
     }
 
     public String getMessageID() {
@@ -53,6 +55,10 @@ public class Message implements Parcelable {
         return this.mCrown;
     }
 
+    public int getNameEffect() {
+        return this.mNameEffect;
+    }
+
 
     protected Message(Parcel in) {
         mMessageID = in.readString();
@@ -62,6 +68,7 @@ public class Message implements Parcelable {
         mUnread = in.readString();
         mNameColor = in.readInt();
         mCrown = in.readInt();
+        mNameEffect = in.readInt();
     }
 
     @Override
@@ -78,6 +85,7 @@ public class Message implements Parcelable {
         dest.writeString(mUnread);
         dest.writeInt(mNameColor);
         dest.writeInt(mCrown);
+        dest.writeInt(mNameEffect);
     }
 
     @SuppressWarnings("unused")

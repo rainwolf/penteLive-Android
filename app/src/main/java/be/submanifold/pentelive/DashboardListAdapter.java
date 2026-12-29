@@ -274,7 +274,8 @@ public class DashboardListAdapter extends BaseExpandableListAdapter {
         convertView.findViewById(R.id.ratingColorText).setVisibility(View.VISIBLE);
         ((TextView) convertView.findViewById(R.id.ratingColorText)).setText("");
         String mainText, ratingText = "", detailText = "";
-        int crown = 0, color = 0;
+        int crown = 0, color = 0, effect = 0;
+        String rowId = "";
         Game game = null;
         Message message = null;
         Tournament tournament = null;
@@ -314,6 +315,8 @@ public class DashboardListAdapter extends BaseExpandableListAdapter {
             detailText = message.getSubject();
             crown = message.getCrown();
             color = message.getNameColor();
+            effect = message.getNameEffect();
+            rowId = "message " + message.getMessageID();
         } else if (groupPosition == KOTHGROUP) {
             mainText = "\u2B24  " + hill.getGame();
             crown = 0;
@@ -346,6 +349,8 @@ public class DashboardListAdapter extends BaseExpandableListAdapter {
             mainText = game.getOpponentName();
             crown = game.getCrown();
             color = game.getNameColor();
+            effect = game.getNameEffect();
+            rowId = (groupPosition == ACTIVEGAMESGROUP || groupPosition == NONACTIVEGAMESGROUP ? "game " : "invitation ") + game.getGameID();
             detailText = game.getGameType() + " (" + game.getLocalizedRatedNot() + ") - " + game.getLocalizedTime();
             ratingText = game.getOpponentRating();
         }
@@ -446,7 +451,7 @@ public class DashboardListAdapter extends BaseExpandableListAdapter {
         detailTextView.setText(detailText);
 
         PentePlayer.markIfOnline(mainText, sb);
-        nameTextView.setText(sb);
+        NameEffects.setText(parent, nameTextView, sb, mainText.length(), effect, rowId + " " + mainText);
         if (groupPosition == KOTHGROUP && hill.getCurrentKing().length() > 1) {
             sb = new SpannableStringBuilder(detailText);
             Drawable crownIcon = ContextCompat.getDrawable(activity, R.drawable.kothcrown);

@@ -54,6 +54,7 @@ public class TablesAndPlayers {
         boolean subscriber = false;
         subscriber = (Boolean) playerData.get("unlimitedTBGames");
         LivePlayer player = new LivePlayer(playerName, subscriber, 0, color);
+        player.setNameEffect(nameEffect(playerData));
 
         int myCrown = 0, myKotHCrown = 0;
         for (Map<String, Object> singleGame : gameData) {
@@ -84,6 +85,12 @@ public class TablesAndPlayers {
         mainRoomText = mainRoomText + ctx.getString(R.string.has_joined_main_room, playerName) + "\n";
     }
 
+    // package-private for unit tests; older servers do not send the field
+    static int nameEffect(Map<String, ?> playerData) {
+        Object effect = playerData.get("nameEffect");
+        return effect instanceof Number ? ((Number) effect).intValue() : 0;
+    }
+
     public void addMainRoomText(Map<String, ?> data) {
         String playerName = (String) data.get("player");
         String text = (String) data.get("text");
@@ -108,6 +115,7 @@ public class TablesAndPlayers {
         boolean subscriber = false;
         subscriber = (Boolean) playerData.get("unlimitedTBGames");
         LivePlayer player = new LivePlayer(playerName, subscriber, 0, color);
+        player.setNameEffect(nameEffect(playerData));
 
         int myCrown = 0, myKotHCrown = 0;
         for (Map<String, Object> singleGame : gameData) {

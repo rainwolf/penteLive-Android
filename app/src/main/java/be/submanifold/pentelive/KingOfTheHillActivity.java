@@ -303,7 +303,7 @@ public class KingOfTheHillActivity extends AppCompatActivity {
             for (List<JsonModels.KothPlayerEntry> stepEntries : steps) {
                 List<KothPlayer> step = new ArrayList<>();
                 for (JsonModels.KothPlayerEntry entry : stepEntries) {
-                    KothPlayer player = new KothPlayer(entry.name, String.valueOf(entry.rating), entry.lastGame, entry.canChallenge, entry.tourneyWinner, entry.color);
+                    KothPlayer player = new KothPlayer(entry.name, String.valueOf(entry.rating), entry.lastGame, entry.canChallenge, entry.tourneyWinner, entry.color, entry.nameEffect);
                     if (PentePlayer.loadAvatars && player.getColor() != 0) {
                         this.player.addUserAvatar(player.getName());
                     }

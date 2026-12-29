@@ -246,7 +246,7 @@ public class KingOfTheHillListAdapter extends BaseExpandableListAdapter {
         }
         detailTextView.setText(detailText);
         PentePlayer.markIfOnline(mainText, sb);
-        nameTextView.setText(sb);
+        NameEffects.setText(parent, nameTextView, sb, mainText.length(), player.getNameEffect(), mainText);
         ((TextView) convertView.findViewById(R.id.ratingText)).setText(ratingText);
         sb = new SpannableStringBuilder("\u25A0");
         int ratingInt = Integer.parseInt(ratingText);

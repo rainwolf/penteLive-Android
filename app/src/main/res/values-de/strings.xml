@@ -492,4 +492,15 @@ An K.o.t.h.-Wettbewerben im Live-Spielmodus nimmt man automatisch teil, sobald m
     <string name="create_account">Konto erstellen</string>
     <string name="play_without_account">Ohne Konto spielen</string>
     <string name="delete_account">Konto löschen</string>
+    <string name="name_effect">Namenseffekt</string>
+    <!-- In the order of the server's ids 1 to 7 -->
+    <string-array name="name_effects_array">
+        <item>Schimmer</item>
+        <item>Komet</item>
+        <item>Fünf in einer Reihe</item>
+        <item>Fallende Steine</item>
+        <item>Funkeln</item>
+        <item>Farbwelle</item>
+        <item>Kein Effekt</item>
+    </string-array>
 </resources>

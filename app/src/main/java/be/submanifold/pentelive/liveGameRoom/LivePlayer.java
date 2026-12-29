@@ -29,6 +29,7 @@ public class LivePlayer {
     private boolean subscriber = false;
     private int crown = 0;
     private int color = 0;
+    private int nameEffect = 0;
 
     public LivePlayer(String name, boolean subscriber, int crown, int color) {
         this.name = name;
@@ -43,6 +44,14 @@ public class LivePlayer {
 
     public void setCrown(int crown) {
         this.crown = crown;
+    }
+
+    public int getNameEffect() {
+        return nameEffect;
+    }
+
+    public void setNameEffect(int nameEffect) {
+        this.nameEffect = nameEffect;
     }
 
     public void addRating(int game, int rating) {

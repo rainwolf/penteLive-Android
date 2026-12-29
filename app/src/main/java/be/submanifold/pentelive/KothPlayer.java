@@ -10,14 +10,16 @@ public class KothPlayer {
     private final boolean canBeChallenged;
     private final int crown;
     private final int color;
+    private final int nameEffect;
 
-    public KothPlayer(String name, String rating, String lastGame, boolean canBeChallenged, int crown, int color) {
+    public KothPlayer(String name, String rating, String lastGame, boolean canBeChallenged, int crown, int color, int nameEffect) {
         this.name = name;
         this.rating = rating;
         this.lastGame = lastGame;
         this.canBeChallenged = canBeChallenged;
         this.crown = crown;
         this.color = color;
+        this.nameEffect = nameEffect;
     }
 
     public boolean isCanBeChallenged() {
@@ -42,5 +44,9 @@ public class KothPlayer {
 
     public int getColor() {
         return color;
+    }
+
+    public int getNameEffect() {
+        return nameEffect;
     }
 }

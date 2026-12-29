@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 
 import be.submanifold.pentelive.MyApplication;
+import be.submanifold.pentelive.NameEffects;
 import be.submanifold.pentelive.PentePlayer;
 import be.submanifold.pentelive.R;
 
@@ -31,6 +32,7 @@ public class PlayersListAdapter extends BaseExpandableListAdapter {
     Map<String, LivePlayer> players;
     List<LivePlayer> playersArray;
     int game = 1;
+    private boolean nameEffects = false;
     private final String roomName;
     //    PentePlayer playerData;
     private LayoutInflater inflater;
@@ -43,6 +45,11 @@ public class PlayersListAdapter extends BaseExpandableListAdapter {
         ctx = MyApplication.getContext();
         this.roomName = roomName;
         this.game = game;
+    }
+
+    /** Off by default: the player dialogs at a table use this adapter too and stay plain. */
+    public void setNameEffects(boolean nameEffects) {
+        this.nameEffects = nameEffects;
     }
 
     public void setInflater(LayoutInflater inflater) {
@@ -132,7 +139,8 @@ public class PlayersListAdapter extends BaseExpandableListAdapter {
             imgVw.setVisibility(View.GONE);
         }
         TextView nameTextView = convertView.findViewById(R.id.nameText);
-        nameTextView.setText(player.coloredNameString(nameTextView.getLineHeight()));
+        NameEffects.setText(parent, nameTextView, player.coloredNameString(nameTextView.getLineHeight()),
+                player.getName().length(), nameEffects ? player.getNameEffect() : 0, player.getName());
         int rating = player.getRating(game);
         ((TextView) convertView.findViewById(R.id.ratingText)).setText(String.valueOf(rating));
         ((TextView) convertView.findViewById(R.id.ratingColorText)).setText(player.coloredRatingSquare(rating));
