@@ -795,6 +795,7 @@
     <string name="play_without_account">Play without account</string>
     <string name="delete_account">Delete account</string>
     <string name="name_effect">Name effect</string>
+    <string name="name_effects_anyway">Play name effects even though this device has animations turned off</string>
     <!-- In the order of the server's ids 1 to 7 -->
     <string-array name="name_effects_array">
         <item>Gleam</item>

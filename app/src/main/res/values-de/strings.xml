@@ -493,6 +493,7 @@ An K.o.t.h.-Wettbewerben im Live-Spielmodus nimmt man automatisch teil, sobald m
     <string name="play_without_account">Ohne Konto spielen</string>
     <string name="delete_account">Konto löschen</string>
     <string name="name_effect">Namenseffekt</string>
+    <string name="name_effects_anyway">Namenseffekte abspielen, obwohl Animationen auf diesem Gerät ausgeschaltet sind</string>
     <!-- In the order of the server's ids 1 to 7 -->
     <string-array name="name_effects_array">
         <item>Schimmer</item>

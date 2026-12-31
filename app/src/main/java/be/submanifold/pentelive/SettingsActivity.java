@@ -1,5 +1,6 @@
 package be.submanifold.pentelive;
 
+import android.animation.ValueAnimator;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
@@ -82,6 +83,7 @@ public class SettingsActivity extends AppCompatActivity {
         ((ToggleButton) findViewById(R.id.tbOnlyToggleButton)).setChecked(PrefUtils.getBooleanFromPrefs(SettingsActivity.this, PrefUtils.PREFS_TBONLY_KEY, false));
         ((ToggleButton) findViewById(R.id.inAppSoundsToggleButton)).setChecked(PrefUtils.getBooleanFromPrefs(SettingsActivity.this, PrefUtils.PREFS_INAPPSOUNDSOFF_KEY, false));
         ((ToggleButton) findViewById(R.id.noBeginnerWarningsToggleButton)).setChecked(PrefUtils.getBooleanFromPrefs(SettingsActivity.this, PrefUtils.PREFS_NOBEGINNERACCEPTREMIND_KEY, false));
+        ((ToggleButton) findViewById(R.id.nameEffectsAnywayToggleButton)).setChecked(PrefUtils.getBooleanFromPrefs(SettingsActivity.this, PrefUtils.PREFS_NAMEEFFECTSANYWAY_KEY, false));
         ((ToggleButton) findViewById(R.id.emailMeToggleButton)).setChecked(PentePlayer.emailMe);
         ((ToggleButton) findViewById(R.id.personalizeAdsToggleButton)).setChecked(PentePlayer.personalizeAds);
         ((ToggleButton) findViewById(R.id.avatarToggleButton)).setOnCheckedChangeListener((buttonView, isChecked) -> {
@@ -97,6 +99,7 @@ public class SettingsActivity extends AppCompatActivity {
         });
         ((ToggleButton) findViewById(R.id.inAppSoundsToggleButton)).setOnCheckedChangeListener((buttonView, isChecked) -> PrefUtils.saveBooleanToPrefs(SettingsActivity.this, PrefUtils.PREFS_INAPPSOUNDSOFF_KEY, isChecked));
         ((ToggleButton) findViewById(R.id.noBeginnerWarningsToggleButton)).setOnCheckedChangeListener((buttonView, isChecked) -> PrefUtils.saveBooleanToPrefs(SettingsActivity.this, PrefUtils.PREFS_NOBEGINNERACCEPTREMIND_KEY, isChecked));
+        ((ToggleButton) findViewById(R.id.nameEffectsAnywayToggleButton)).setOnCheckedChangeListener((buttonView, isChecked) -> PrefUtils.saveBooleanToPrefs(SettingsActivity.this, PrefUtils.PREFS_NAMEEFFECTSANYWAY_KEY, isChecked));
         ((ToggleButton) findViewById(R.id.personalizeAdsToggleButton)).setOnCheckedChangeListener((buttonView, isChecked) -> {
             ChangeAdsPersonalizationPreferenceTask task = new ChangeAdsPersonalizationPreferenceTask(isChecked);
             task.execute((Void) null);
@@ -205,6 +208,10 @@ public class SettingsActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         findViewById(R.id.nameEffectButton).setVisibility(PentePlayer.canChooseNameEffect ? View.VISIBLE : View.GONE);
+        // only where it makes a difference: animations are off on this device
+        int anyway = ValueAnimator.areAnimatorsEnabled() ? View.GONE : View.VISIBLE;
+        findViewById(R.id.nameEffectsAnywayLabel).setVisibility(anyway);
+        findViewById(R.id.nameEffectsAnywayToggleButton).setVisibility(anyway);
         MyApplication.activityResumed(this);
         MyApplication.billing().attach(this);
         ((Button) findViewById(R.id.notificationSettingsButton)).setText(

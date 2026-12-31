@@ -153,6 +153,12 @@ public final class NameEffects implements ViewTreeObserver.OnPreDrawListener,
         }
     }
 
+    /** The device plays animations, or the player chose in the settings to see the effects anyway. */
+    static boolean isMotionAllowed(Context context) {
+        return ValueAnimator.areAnimatorsEnabled()
+                || PrefUtils.getBooleanFromPrefs(context, PrefUtils.PREFS_NAMEEFFECTSANYWAY_KEY, false);
+    }
+
     // Runs after layout and before every draw, so a label never draws a frame with a stale state.
     @Override
     public boolean onPreDraw() {
@@ -172,7 +178,7 @@ public final class NameEffects implements ViewTreeObserver.OnPreDrawListener,
                 sights.put(label.key, label.sight);
             }
         }
-        tracker.update(sights, ValueAnimator.areAnimatorsEnabled(), now);
+        tracker.update(sights, isMotionAllowed(host.getContext()), now);
         for (Label label : labels.values()) {
             float elapsed = label.sight == NameEffectTracker.Sight.OUT ? -1
                     : tracker.elapsed(label.key, now, NameEffectTracker.duration(label.effect, label.name.length()));
