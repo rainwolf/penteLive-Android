@@ -175,13 +175,11 @@ public class KingOfTheHillListAdapter extends BaseExpandableListAdapter {
                     } else {
                         nameTextView.setText(ctx.getString(R.string.join_hill));
                     }
-                    detailTextView.setText(ctx.getString(R.string.hill_warning));
                     convertView.findViewById(R.id.ratingText).setVisibility(View.GONE);
                     convertView.findViewById(R.id.ratingColorText).setVisibility(View.GONE);
                     return convertView;
                 } else {
                     nameTextView.setText(ctx.getString(R.string.live_hill_join_leave));
-                    detailTextView.setText(ctx.getString(R.string.hill_warning));
                     convertView.findViewById(R.id.ratingText).setVisibility(View.GONE);
                     convertView.findViewById(R.id.ratingColorText).setVisibility(View.GONE);
                     return convertView;

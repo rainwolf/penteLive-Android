@@ -94,14 +94,13 @@ Versuche es wieder, wenn das jetzige Spiel gegen den Computer-Gegner beendet ist
     <string name="king_of_the_hill">King of the Hill - %1$s</string>
     <string name="top_of_the_hill">Gipfel des Hügels</string>
     <string name="step">Schritt %1$d</string>
-    <string name="hill_warning">Warnung: Nur Abonnenten können an mehreren K.o.t.H.-Wettkämpfen teilnehmen</string>
     <string name="leave_hill">Gedrückt halten um diesen K.o.t.H.-Wettkampf zu verlassen</string>
     <string name="join_hill">Gedrückt halten um an diesem K.o.t.H.-Wettkampf teil zu nehmen</string>
     <string name="last_game_on">Letztes Spiel gespielt am %1$s</string>
     <string name="level_up_your_game">
 Erhöhe dein spielerisches Können\n\nMit Hilfe der Datenbank kannst du, von jeglichen Spielstellungen ausgehend, sämtliche diesen entsprechende Spiele recherchieren, die auf pente.org gespeichert sind. Dieses mächtige Werkzeug ermöglicht
 es dir, Spiele und (Gegen-) Spieler zu studieren und analysieren, Eröffnungen zu testen, Züge nach ihrer Häufigkeit oder höchstem Gewinnprozentsatz zu sortieren, sowie die Ergebnisse nach Spielername und Gewinner zu filtern.\nWeitere Features
-werden in der Zukunft noch hinzugefügt.\n\nDie Datenbank ist nur offen für Abonnenten.
+werden in der Zukunft noch hinzugefügt.\n\nDie Datenbank ist offen für Abonnenten sowie für neue Spieler mit mindestens einem Spiel in ihren ersten zwei Monaten.
 </string>
     <string name="home">Startseite</string>
     <string name="post_now">Poste jetzt!</string>
@@ -187,7 +186,7 @@ Weitere Benutzereinstellungen, wie z. B. E-Mail-Einstellungen, können auf pente
     <string name="subscribers_only">Farbige Benutzernamen und Avatare sind Abonnenten-Features</string>
     <string name="subscribe_pente_org">Abonnieren</string>
     <string name="subscribe_info">
-Abonniere um alle Einschränkungen aufzuheben, erhalte eine Bentzernamen-Farbe und einen Avatar sowie Zugang zur Datenbank.
+Abonnenten können unbegrenzt öffentliche Einladungen annehmen, beliebig vielen Spielern folgen, Rücknahmen anfragen, private Notizen machen, Namensfarbe und Avatar festlegen und die Spieldatenbank durchsuchen.
 </string>
     <string name="registered_for_notifications">
 Dein Gerät wurde für Push-Mitteilungen registriert.
@@ -295,9 +294,9 @@ An K.o.t.h.-Wettbewerben im Live-Spielmodus nimmt man automatisch teil, sobald m
     <string name="live_game_alert">%1$s möchte live eine Runde %2$s spielen</string>
 
 
+    <string name="undo_subscribers_only">Rücknahmen anzufragen ist eine Abonnentenfunktion.</string>
     <string name="public_invitations_limit_reached">Das Limit an öffentlichen Einladungen ist erreicht</string>
-    <string name="public_invitations_limit_message">Für jede öffentliche Einladung, die du postest, darfst du 2 öffentliche Einladungen akzeptieren. Um eine zu posten, lasse das Gegner-Feld frei.\n\nAbonnenten sind nirgends limitiert.</string>
-    <string name="koth_limit">Nicht-Abonnenten können höchstens zwei "King-of-the-Hill"-Sets gleichzeitig spielen, das schließt gesendete und empfangene Einladungen mit ein. Du kannst erneut Einladungen posten, nachdem du ein Set beendet hast.\n Für Abonnenten gilt diese Einschränkung nicht.</string>
+    <string name="public_invitations_limit_message">Für jede öffentliche Einladung, die du postest, darfst du 2 öffentliche Einladungen akzeptieren. Um eine zu posten, lasse das Gegner-Feld frei.\n\nFür Abonnenten gilt diese Einschränkung nicht.</string>
 
     <string name="arena_create_table">Arena-Tisch erstellen</string>
     <string name="arena_create_button">Tisch erstellen</string>
@@ -358,7 +357,7 @@ An K.o.t.h.-Wettbewerben im Live-Spielmodus nimmt man automatisch teil, sobald m
     <string name="store_products_unavailable">Käufe sind derzeit nicht verfügbar. Bitte versuche es später erneut.</string>
     <string name="store_subscribed_until">Abonniert bis %1$s</string>
     <string name="store_yearly_title">Jahresabonnement</string>
-    <string name="store_benefits">• keine Spielbeschränkungen\n• Rücknahme in rundenbasierten Spielen anfragen\n• Namensfarbe oder Avatar ändern\n• Zugriff auf die Datenbank!</string>
+    <string name="store_benefits">• öffentliche Einladungen unbegrenzt annehmen\n• beliebig vielen Spielern folgen\n• Rücknahme in rundenbasierten Spielen anfragen\n• private Notizen zu deinen Spielen\n• deine Spiele vor anderen verbergen\n• Freunden und Followern signalisieren, dass du live spielen willst\n• Namensfarbe und Avatar festlegen\n• die Spieldatenbank durchsuchen</string>
     <string name="store_price_per_year">%1$s / Jahr</string>
     <string name="store_buy_yearly">Abonnieren</string>
     <string name="store_yearly_overlap">Du hast bereits Zugang bis zum oben genannten Datum. Ein neues Abonnement beginnt sofort und läuft parallel zu deinem aktuellen Zugang; es wird nicht hinten angehängt.</string>
@@ -367,7 +366,7 @@ An K.o.t.h.-Wettbewerben im Live-Spielmodus nimmt man automatisch teil, sobald m
     <string name="store_manage_subscription">Abo verwalten</string>
     <string name="store_eula">Nutzungsbedingungen (EULA)</string>
     <string name="store_month_pass_title">1-Monats-Pass</string>
-    <string name="store_month_pass_desc">31 Tage unbegrenzte rundenbasierte Spiele, Namensfarbe und Avatar sowie Datenbankzugriff. Verlängert sich nicht.</string>
+    <string name="store_month_pass_desc">31 Tage alle Abonnentenfunktionen. Verlängert sich nicht.</string>
     <string name="store_month_pass_stacks">Dein Pass beginnt, wenn dein aktueller Zugang endet.</string>
     <string name="store_buy_month_pass">1 Monat kaufen: %1$s</string>
     <string name="store_vacation_title">Zusätzliche Urlaubstage (kein Abonnement erforderlich)</string>

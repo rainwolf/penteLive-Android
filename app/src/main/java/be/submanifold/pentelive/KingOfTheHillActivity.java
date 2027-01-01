@@ -268,18 +268,7 @@ public class KingOfTheHillActivity extends AppCompatActivity {
 
             return true;
         } else if (id == R.id.action_post_open_koth) {
-            if (!kothSummary.canIchallenge() && !PentePlayer.mSubscriber) {
-//                if (true) {
-                final AlertDialog.Builder builder = new AlertDialog.Builder(KingOfTheHillActivity.this);
-                builder.setTitle(getString(R.string.public_invitations_limit_reached));
-                builder.setMessage(getString(R.string.koth_limit));
-                builder.setPositiveButton(getString(R.string.dismiss), (dialog, which) -> {
-                });
-                builder.setNeutralButton(getString(R.string.subscribe_now), (dialog, which) ->
-                        startActivity(new Intent(KingOfTheHillActivity.this, StoreActivity.class)));
-                AlertDialog dlg = builder.create();
-                dlg.show();
-            } else if (kothSummary.canIchallenge()) {
+            if (kothSummary.canIchallenge()) {
                 ((TextView) challengeView.findViewById(R.id.titleLabel)).setText(getString(R.string.send_open_challenge));
                 challengedUser = "";
                 popupWindow.showAtLocation(findViewById(R.id.list), Gravity.TOP, 0, 260);

@@ -34,7 +34,6 @@ public class StoreRoutingSourceTest {
         assertEquals(1, count(read(JAVA + "SettingsActivity.java"), "StoreActivity.class"));
         assertEquals(2, count(read(JAVA + "MainActivity.java"), "StoreActivity.class"));
         assertEquals(1, count(read(JAVA + "liveGameRoom/LobbyActivity.java"), "StoreActivity.class"));
-        assertEquals(1, count(read(JAVA + "KingOfTheHillActivity.java"), "StoreActivity.class"));
         assertEquals(1, count(read(JAVA + "Game.java"), "StoreActivity.class"));
     }
 
