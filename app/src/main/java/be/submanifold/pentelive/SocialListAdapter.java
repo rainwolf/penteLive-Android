@@ -154,7 +154,7 @@ public class SocialListAdapter extends BaseExpandableListAdapter {
         }
         SpannableStringBuilder sb = player.coloredNameString(nameTextView.getLineHeight());
         PentePlayer.markIfOnline(player.getName(), sb);
-        nameTextView.setText(sb);
+        NameEffects.setText(parent, nameTextView, sb, player.getName().length(), player.getNameEffect(), player.getName());
 
         int rating = player.getRating(game);
         ((TextView) convertView.findViewById(R.id.ratingText)).setText(String.valueOf(rating));

@@ -56,6 +56,7 @@ import be.submanifold.pente.rules.RenjuLiveState;
 
 import be.submanifold.pentelive.Helpers;
 import be.submanifold.pentelive.InviteAIActivity;
+import be.submanifold.pentelive.NameEffects;
 import be.submanifold.pentelive.PentePlayer;
 import be.submanifold.pentelive.PrefUtils;
 import be.submanifold.pentelive.R;
@@ -372,19 +373,25 @@ public class LiveTableFragment extends Fragment {
     }
 
 
+    private void setSeatName(TextView seat, LivePlayer player) {
+        View seats = (View) seat.getParent().getParent(); // one host, so changing seats does not replay
+        NameEffects.setText(seats, seat, player.coloredNameString(seat.getLineHeight()),
+                player.getName().length(), player.getNameEffect(), player.getName());
+    }
+
     public void updateTable() {
         if (!isAdded()) return;
         LivePlayer player = table.getSeats().get(1);
         if (player == null) {
             p1Name.setText(getString(R.string.tap_to_sit));
         } else {
-            p1Name.setText(player.coloredNameString(p1Name.getLineHeight()));
+            setSeatName(p1Name, player);
         }
         player = table.getSeats().get(2);
         if (player == null) {
             p2Name.setText(getString(R.string.tap_to_sit));
         } else {
-            p2Name.setText(player.coloredNameString(p2Name.getLineHeight()));
+            setSeatName(p2Name, player);
         }
         // Both seats filled again (opponent returned) -> dismiss any disconnect/unavailable dialogs.
         if (table.getSeats().get(1) != null && table.getSeats().get(2) != null) {

@@ -1,8 +1,13 @@
 package be.submanifold.pentelive;
 
+import android.animation.ValueAnimator;
 import android.content.ContentResolver;
+import android.content.Context;
 import android.content.Intent;
+import android.text.SpannableStringBuilder;
+import android.text.style.RelativeSizeSpan;
 import android.view.View;
+import android.view.ViewGroup;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
@@ -10,11 +15,14 @@ import android.net.Uri;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.provider.Settings;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.TextView;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.PickVisualMediaRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.NotificationManagerCompat;
 
@@ -75,6 +83,7 @@ public class SettingsActivity extends AppCompatActivity {
         ((ToggleButton) findViewById(R.id.tbOnlyToggleButton)).setChecked(PrefUtils.getBooleanFromPrefs(SettingsActivity.this, PrefUtils.PREFS_TBONLY_KEY, false));
         ((ToggleButton) findViewById(R.id.inAppSoundsToggleButton)).setChecked(PrefUtils.getBooleanFromPrefs(SettingsActivity.this, PrefUtils.PREFS_INAPPSOUNDSOFF_KEY, false));
         ((ToggleButton) findViewById(R.id.noBeginnerWarningsToggleButton)).setChecked(PrefUtils.getBooleanFromPrefs(SettingsActivity.this, PrefUtils.PREFS_NOBEGINNERACCEPTREMIND_KEY, false));
+        ((ToggleButton) findViewById(R.id.nameEffectsAnywayToggleButton)).setChecked(PrefUtils.getBooleanFromPrefs(SettingsActivity.this, PrefUtils.PREFS_NAMEEFFECTSANYWAY_KEY, false));
         ((ToggleButton) findViewById(R.id.emailMeToggleButton)).setChecked(PentePlayer.emailMe);
         ((ToggleButton) findViewById(R.id.personalizeAdsToggleButton)).setChecked(PentePlayer.personalizeAds);
         ((ToggleButton) findViewById(R.id.avatarToggleButton)).setOnCheckedChangeListener((buttonView, isChecked) -> {
@@ -90,6 +99,7 @@ public class SettingsActivity extends AppCompatActivity {
         });
         ((ToggleButton) findViewById(R.id.inAppSoundsToggleButton)).setOnCheckedChangeListener((buttonView, isChecked) -> PrefUtils.saveBooleanToPrefs(SettingsActivity.this, PrefUtils.PREFS_INAPPSOUNDSOFF_KEY, isChecked));
         ((ToggleButton) findViewById(R.id.noBeginnerWarningsToggleButton)).setOnCheckedChangeListener((buttonView, isChecked) -> PrefUtils.saveBooleanToPrefs(SettingsActivity.this, PrefUtils.PREFS_NOBEGINNERACCEPTREMIND_KEY, isChecked));
+        ((ToggleButton) findViewById(R.id.nameEffectsAnywayToggleButton)).setOnCheckedChangeListener((buttonView, isChecked) -> PrefUtils.saveBooleanToPrefs(SettingsActivity.this, PrefUtils.PREFS_NAMEEFFECTSANYWAY_KEY, isChecked));
         ((ToggleButton) findViewById(R.id.personalizeAdsToggleButton)).setOnCheckedChangeListener((buttonView, isChecked) -> {
             ChangeAdsPersonalizationPreferenceTask task = new ChangeAdsPersonalizationPreferenceTask(isChecked);
             task.execute((Void) null);
@@ -137,7 +147,7 @@ public class SettingsActivity extends AppCompatActivity {
                     })
                     .setPositiveButton("ok", (dialog, selectedColor, allColors) -> {
                         PentePlayer.myColor = selectedColor;
-                        ChangeColorTask colorTask = new ChangeColorTask(Integer.toHexString(selectedColor).substring(2));
+                        ChangeColorTask colorTask = new ChangeColorTask("changeNameColor=" + Integer.toHexString(selectedColor).substring(2));
                         colorTask.execute((Void) null);
                     })
                     .setNegativeButton(getString(R.string.cancel), (dialog, which) -> {
@@ -145,6 +155,7 @@ public class SettingsActivity extends AppCompatActivity {
                     .build()
                     .show();
         });
+        findViewById(R.id.nameEffectButton).setOnClickListener(v -> chooseNameEffect());
         findViewById(R.id.avatarButton).setOnClickListener(v -> {
             if (!PentePlayer.mSubscriber) {
                 return;
@@ -157,9 +168,50 @@ public class SettingsActivity extends AppCompatActivity {
         });
     }
 
+    /** Every row shows the player's own name; its effect plays when the row appears and when it is tapped. */
+    private void chooseNameEffect() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        final Context context = builder.getContext();
+        ArrayAdapter<String> adapter = new ArrayAdapter<String>(context, android.R.layout.select_dialog_singlechoice,
+                getResources().getStringArray(R.array.name_effects_array)) {
+            @Override
+            public View getView(int position, View convertView, ViewGroup parent) {
+                TextView row = (TextView) super.getView(position, convertView, parent);
+                String name = PentePlayer.mPlayerName;
+                SpannableStringBuilder text = new SpannableStringBuilder("\n" + getItem(position));
+                // without a name color the preview still plays, in the row's own text color
+                int color = PentePlayer.myColor != 0 ? PentePlayer.myColor : row.getCurrentTextColor();
+                text.insert(0, NameStyle.colored(context, name, color)); // not append: the color span would grow
+                text.setSpan(new RelativeSizeSpan(0.8f), name.length() + 1, text.length(), 0);
+                NameEffects.setText(parent, row, text, name.length(), position + 1, String.valueOf(position));
+                return row;
+            }
+        };
+        final int[] selected = {NameEffectTracker.choiceIndex(PentePlayer.nameEffectChoice)};
+        builder.setTitle(R.string.name_effect)
+                .setSingleChoiceItems(adapter, selected[0], (dialog, which) -> {
+                    selected[0] = which;
+                    NameEffects.replay(((AlertDialog) dialog).getListView(), String.valueOf(which));
+                })
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    int choice = selected[0] + 1;
+                    if (choice != PentePlayer.nameEffectChoice) {
+                        PentePlayer.nameEffectChoice = choice;
+                        new ChangeColorTask("changeNameEffect=" + choice).execute((Void) null);
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
+        findViewById(R.id.nameEffectButton).setVisibility(PentePlayer.canChooseNameEffect ? View.VISIBLE : View.GONE);
+        // only where it makes a difference: animations are off on this device
+        int anyway = ValueAnimator.areAnimatorsEnabled() ? View.GONE : View.VISIBLE;
+        findViewById(R.id.nameEffectsAnywayLabel).setVisibility(anyway);
+        findViewById(R.id.nameEffectsAnywayToggleButton).setVisibility(anyway);
         MyApplication.activityResumed(this);
         MyApplication.billing().attach(this);
         ((Button) findViewById(R.id.notificationSettingsButton)).setText(
@@ -351,18 +403,17 @@ public class SettingsActivity extends AppCompatActivity {
 
     private static class ChangeColorTask extends BackgroundTask<Void, Boolean> {
 
-        private final String colorString;
+        private final String change;
 
-        ChangeColorTask(String colorString) {
-            this.colorString = colorString;
+        ChangeColorTask(String change) {
+            this.change = change;
         }
 
         @Override
         protected Boolean doInBackground(Void... params) {
 
             try {
-//                System.out.println("colorStr was " + colorString);
-                URL url = new URL("https://www.pente.org/gameServer/changeColor?changeNameColor=" + colorString);
+                URL url = new URL("https://www.pente.org/gameServer/changeColor?" + change);
                 HttpURLConnection connection = (HttpURLConnection) url.openConnection();
                 int responseCode = connection.getResponseCode();
                 if (responseCode != 200) {

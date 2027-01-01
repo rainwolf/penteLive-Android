@@ -67,6 +67,8 @@ public class PentePlayer implements Parcelable {
     private List<KingOfTheHill> mHills;
     private List<Tournament> mTournaments;
     public static int myColor = 0;
+    public static int nameEffectChoice = 0;
+    public static boolean canChooseNameEffect = false;
 
     public static List<String> pendingAvatarChecks;
     public static Map<String, Bitmap> avatars;
@@ -120,6 +122,8 @@ public class PentePlayer implements Parcelable {
         pendingAvatarChecks = new ArrayList<String>();
         avatars = new HashMap<String, Bitmap>();
         myColor = 0;
+        nameEffectChoice = 0;
+        canChooseNameEffect = false;
         livePlayers = 0;
         tbRatings = 0;
         tbHills = 0;
@@ -255,6 +259,7 @@ public class PentePlayer implements Parcelable {
                         entry.opponentName, String.valueOf(entry.opponentRating), parseStoneColor(entry.color),
                         String.valueOf(entry.daysPerMove), entry.rated, null,
                         String.valueOf(entry.opponentColor), String.valueOf(entry.opponentTourneyWinner));
+                game.setNameEffect(entry.opponentEffect);
                 if (loadAvatars && game.getNameColor() != 0) {
                     addUserAvatar(game.getOpponentName());
                 }
@@ -274,6 +279,7 @@ public class PentePlayer implements Parcelable {
                         entry.opponentName, String.valueOf(entry.opponentRating), parseStoneColor(entry.color),
                         String.valueOf(entry.daysPerMove), entry.rated, null,
                         String.valueOf(entry.opponentColor), String.valueOf(entry.opponentTourneyWinner));
+                game.setNameEffect(entry.opponentEffect);
                 if (loadAvatars && game.getNameColor() != 0) {
                     addUserAvatar(game.getOpponentName());
                 }
@@ -293,6 +299,7 @@ public class PentePlayer implements Parcelable {
                         entry.opponentName, String.valueOf(entry.opponentRating), parseStoneColor(entry.color),
                         entry.timeLeft, entry.rated, null,
                         String.valueOf(entry.opponentColor), String.valueOf(entry.opponentTourneyWinner));
+                game.setNameEffect(entry.opponentEffect);
                 if (loadAvatars && game.getNameColor() != 0) {
                     addUserAvatar(game.getOpponentName());
                 }
@@ -312,6 +319,7 @@ public class PentePlayer implements Parcelable {
                         entry.opponentName, String.valueOf(entry.opponentRating), parseStoneColor(entry.color),
                         entry.timeLeft, entry.rated, null,
                         String.valueOf(entry.opponentColor), String.valueOf(entry.opponentTourneyWinner));
+                game.setNameEffect(entry.opponentEffect);
                 if (loadAvatars && game.getNameColor() != 0) {
                     addUserAvatar(game.getOpponentName());
                 }
@@ -331,6 +339,7 @@ public class PentePlayer implements Parcelable {
                         entry.inviterName, String.valueOf(entry.inviterRating), parseStoneColor(entry.color),
                         String.valueOf(entry.daysPerMove), entry.rated, null,
                         String.valueOf(entry.inviterColor), String.valueOf(entry.inviterTourneyWinner));
+                game.setNameEffect(entry.inviterEffect);
                 if (loadAvatars && game.getNameColor() != 0) {
                     addUserAvatar(game.getOpponentName());
                 }
@@ -346,6 +355,8 @@ public class PentePlayer implements Parcelable {
         }
 
         myColor = json.player.color;
+        nameEffectChoice = json.player.nameEffectChoice;
+        canChooseNameEffect = json.player.canChooseNameEffect;
         mShowAds = json.player.showAds;
         if (development) {
             mShowAds = true;
@@ -368,7 +379,7 @@ public class PentePlayer implements Parcelable {
             for (JsonModels.IndexResponse.MessageEntry entry : json.messages) {
                 Message message = new Message(String.valueOf(entry.mid), entry.from, entry.subject,
                         entry.date, entry.read ? "read" : "unread",
-                        String.valueOf(entry.fromColor), String.valueOf(entry.fromTourneyWinner));
+                        String.valueOf(entry.fromColor), String.valueOf(entry.fromTourneyWinner), entry.fromEffect);
                 if (loadAvatars && message.getNameColor() != 0) {
                     addUserAvatar(message.getAuthor());
                 }
@@ -435,7 +446,7 @@ public class PentePlayer implements Parcelable {
 
     /**
      * Reloads only the static subscriber flags other screens read (mSubscriber, dbAccess,
-     * myColor) from the dashboard JSON, e.g. after the server granted a Play purchase.
+     * myColor, the name effect) from the dashboard JSON, e.g. after the server granted a Play purchase.
      * MainActivity's next onResume reloads the whole dashboard.
      */
     public static void reloadSubscriberFlags() {
@@ -465,6 +476,8 @@ public class PentePlayer implements Parcelable {
                     mSubscriber = player.subscriber;
                     dbAccess = player.dbAccess;
                     myColor = player.color;
+                    nameEffectChoice = player.nameEffectChoice;
+                    canChooseNameEffect = player.canChooseNameEffect;
                 }
             }
         }.execute();
@@ -570,6 +583,8 @@ public class PentePlayer implements Parcelable {
         long kidParent = in.readLong();
         parentPid = kidParent == 0L ? null : kidParent;
         kidStatusKnown = in.readByte() == 0x01;
+        nameEffectChoice = in.readInt();
+        canChooseNameEffect = in.readByte() == 0x01;
     }
 
     @Override
@@ -679,6 +694,8 @@ public class PentePlayer implements Parcelable {
         dest.writeInt(tbHills);
         dest.writeLong(parentPid == null ? 0L : parentPid);
         dest.writeByte((byte) (kidStatusKnown ? 0x01 : 0x00));
+        dest.writeInt(nameEffectChoice);
+        dest.writeByte((byte) (canChooseNameEffect ? 0x01 : 0x00));
     }
 
     @SuppressWarnings("unused")

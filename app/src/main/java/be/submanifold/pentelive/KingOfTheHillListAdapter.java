@@ -175,13 +175,11 @@ public class KingOfTheHillListAdapter extends BaseExpandableListAdapter {
                     } else {
                         nameTextView.setText(ctx.getString(R.string.join_hill));
                     }
-                    detailTextView.setText(ctx.getString(R.string.hill_warning));
                     convertView.findViewById(R.id.ratingText).setVisibility(View.GONE);
                     convertView.findViewById(R.id.ratingColorText).setVisibility(View.GONE);
                     return convertView;
                 } else {
                     nameTextView.setText(ctx.getString(R.string.live_hill_join_leave));
-                    detailTextView.setText(ctx.getString(R.string.hill_warning));
                     convertView.findViewById(R.id.ratingText).setVisibility(View.GONE);
                     convertView.findViewById(R.id.ratingColorText).setVisibility(View.GONE);
                     return convertView;
@@ -246,7 +244,7 @@ public class KingOfTheHillListAdapter extends BaseExpandableListAdapter {
         }
         detailTextView.setText(detailText);
         PentePlayer.markIfOnline(mainText, sb);
-        nameTextView.setText(sb);
+        NameEffects.setText(parent, nameTextView, sb, mainText.length(), player.getNameEffect(), mainText);
         ((TextView) convertView.findViewById(R.id.ratingText)).setText(ratingText);
         sb = new SpannableStringBuilder("\u25A0");
         int ratingInt = Integer.parseInt(ratingText);

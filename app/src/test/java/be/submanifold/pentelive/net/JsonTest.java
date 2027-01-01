@@ -34,7 +34,7 @@ public class JsonTest {
         assertEquals(
             "{\"name\":\"rainwolf\",\"color\":2,\"showAds\":false,"
                 + "\"subscriber\":true,\"livePlayers\":7,\"dbAccess\":false,"
-                + "\"emailMe\":false,\"onlineFollowing\":0,\"personalizeAds\":false}",
+                + "\"emailMe\":false,\"onlineFollowing\":0,\"personalizeAds\":false,\"nameEffectChoice\":0,\"canChooseNameEffect\":false}",
             json);
     }
 

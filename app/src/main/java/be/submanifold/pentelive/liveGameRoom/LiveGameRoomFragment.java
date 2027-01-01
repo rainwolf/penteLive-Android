@@ -11,6 +11,7 @@ import androidx.annotation.Nullable;
 import com.google.android.material.tabs.TabLayout;
 
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
 import androidx.appcompat.app.AlertDialog;
 
 import android.text.InputType;
@@ -106,6 +107,12 @@ public class LiveGameRoomFragment extends Fragment {
         playersListAdapter = new PlayersListAdapter(activity.tablesAndPlayers.players, roomName, 1);
         expandableList.setAdapter(playersListAdapter);
         playersListAdapter.setInflater(activity.getLayoutInflater());
+        playersListAdapter.setNameEffects(true);
+        // A table opens on top of this fragment, which itself stays shown.
+        final View playersList = expandableList;
+        final FragmentManager fragments = getParentFragmentManager();
+        fragments.addOnBackStackChangedListener(() ->
+                NameEffects.setCovered(playersList, fragments.getBackStackEntryCount() > 0));
         expandableList.setOnGroupClickListener((expandableListView, view14, i, l) -> true);
         expandableList.expandGroup(0);
 

@@ -91,7 +91,6 @@
     <string name="king_of_the_hill">King of the Hill - %1$s</string>
     <string name="top_of_the_hill">top of the hill</string>
     <string name="step">step %1$d</string>
-    <string name="hill_warning">Warning: only subscribers can join multiple hills</string>
     <string name="leave_hill">Tap and hold to leave this hill</string>
     <string name="join_hill">Tap and hold to join this hill</string>
     <string name="last_game_on">Last game Played on %1$s</string>
@@ -165,7 +164,7 @@
     <string name="change_color">Change name color</string>
     <string name="subscribers_only">Name color and avatar are subscriber-only features</string>
     <string name="subscribe_pente_org">Subscribe</string>
-    <string name="subscribe_info">Subscribe to lift all restrictions on play, get a name color and avatar, and get access to the database.</string>
+    <string name="subscribe_info">Subscribers can accept public invitations without limits, follow as many players as they like, request undo, keep private notes, set a name color and avatar, and search the game database.</string>
     <string name="registered_for_notifications">Your device has been registered for push notifications.</string>
     <string name="is_your_move_against">It\'s your move against %1$s in a game of %2$s.</string>
     <string name="new_message_from">%1$s sent you a new message!%2$s</string>
@@ -256,7 +255,6 @@
 
     <string name="public_invitations_limit_reached">Public invitations limit reached</string>
     <string name="public_invitations_limit_message">You can accept 2 public invitations for every public invitation you post. To post one, leave the opponent field blank.\n\nSubscribers are not limited.</string>
-    <string name="koth_limit">Free players can play, at most, 2 KotH sets at a time, this includes sent and received invitations, you can post invitations again after you finish a set.\n Subscribers don\'t have this limit.</string>
 
 
     <string name="show_tb_only">Show only turn-based</string>
@@ -661,7 +659,7 @@
     <string name="store_products_unavailable">Purchases are not available right now. Please try again later.</string>
     <string name="store_subscribed_until">Subscribed until %1$s</string>
     <string name="store_yearly_title">1 year subscription</string>
-    <string name="store_benefits">• remove play limits\n• request undo in turn-based games\n• change your name color or avatar\n• access the database!</string>
+    <string name="store_benefits">• accept public invitations without limits\n• follow as many players as you like\n• request undo in turn-based games\n• keep private notes on your games\n• hide your games from public view\n• alert friends and followers when you want to play live\n• set your name color and avatar\n• search the game database</string>
     <string name="store_price_per_year">%1$s / year</string>
     <string name="store_buy_yearly">Subscribe</string>
     <string name="store_yearly_overlap">You already have access until the date above. A new subscription starts now and runs alongside your current access; it is not added on after it.</string>
@@ -670,7 +668,7 @@
     <string name="store_manage_subscription">Manage subscription</string>
     <string name="store_eula">Terms of use (EULA)</string>
     <string name="store_month_pass_title">1 month pass</string>
-    <string name="store_month_pass_desc">31 days of unlimited turn-based games, name color and avatar, and database access. Does not renew.</string>
+    <string name="store_month_pass_desc">31 days of all subscriber features. Does not renew.</string>
     <string name="store_month_pass_stacks">Your pass starts when your current access ends.</string>
     <string name="store_buy_month_pass">Buy 1 month: %1$s</string>
     <string name="store_vacation_title">Extra vacation days (no subscription required)</string>
@@ -794,4 +792,16 @@
     <string name="create_account">Create account</string>
     <string name="play_without_account">Play without account</string>
     <string name="delete_account">Delete account</string>
+    <string name="name_effect">Name effect</string>
+    <string name="name_effects_anyway">Play name effects even though this device has animations turned off</string>
+    <!-- In the order of the server's ids 1 to 7 -->
+    <string-array name="name_effects_array">
+        <item>Gleam</item>
+        <item>Comet</item>
+        <item>Five in a row</item>
+        <item>Stone drop</item>
+        <item>Sparkle</item>
+        <item>Colour wave</item>
+        <item>No effect</item>
+    </string-array>
 </resources>

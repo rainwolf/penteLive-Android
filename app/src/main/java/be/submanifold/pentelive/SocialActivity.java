@@ -276,6 +276,16 @@ public class SocialActivity extends AppCompatActivity {
         (SocialActivity.this).unregisterReceiver(mMessageReceiver);
     }
 
+    // package-private for unit tests; older servers do not send the last field, the name effect
+    static LivePlayer parsePlayer(String[] splitLine, int game) {
+        LivePlayer player = new LivePlayer(splitLine[1], splitLine[2].equals("1"), Integer.parseInt(splitLine[4]), Integer.parseInt(splitLine[3]));
+        player.addRating(game, Integer.parseInt(splitLine[5]));
+        if (splitLine.length > 6) {
+            player.setNameEffect(Integer.parseInt(splitLine[6].trim()));
+        }
+        return player;
+    }
+
     private class LoadFollowersingTask extends BackgroundTask<Void, Boolean> {
 
         String dashboardString;
@@ -326,8 +336,7 @@ public class SocialActivity extends AppCompatActivity {
                 for (String dashLine : dashLines) {
                     String[] splitLine = dashLine.split(";");
                     if (splitLine.length > 5) {
-                        LivePlayer player = new LivePlayer(splitLine[1], splitLine[2].equals("1"), Integer.parseInt(splitLine[4]), Integer.parseInt(splitLine[3]));
-                        player.addRating(game, Integer.parseInt(splitLine[5]));
+                        LivePlayer player = parsePlayer(splitLine, game);
                         if ("1".equals(splitLine[0])) {
                             following.add(player);
                         } else {

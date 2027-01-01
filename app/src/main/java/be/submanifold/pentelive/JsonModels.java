@@ -39,6 +39,8 @@ public class JsonModels {
             public boolean emailMe;
             public int onlineFollowing;
             public boolean personalizeAds; public Long parentPid;
+            public int nameEffectChoice; // missing (old server) means 0, as for all effect fields
+            public boolean canChooseNameEffect;
         }
 
         public static class KothEntry {
@@ -69,6 +71,7 @@ public class JsonModels {
             public String rated;
             public int opponentColor;
             public int opponentTourneyWinner;
+            public int opponentEffect;
         }
 
         public static class GameEntry {
@@ -82,6 +85,7 @@ public class JsonModels {
             public String rated;
             public int opponentColor;
             public int opponentTourneyWinner;
+            public int opponentEffect;
         }
 
         public static class OpenInvitationEntry {
@@ -94,6 +98,7 @@ public class JsonModels {
             public String rated;
             public int inviterColor;
             public int inviterTourneyWinner;
+            public int inviterEffect;
         }
 
         public static class MessageEntry {
@@ -104,6 +109,7 @@ public class JsonModels {
             public String date;
             public int fromColor;
             public int fromTourneyWinner;
+            public int fromEffect;
         }
 
         public static class TournamentEntry {
@@ -180,6 +186,7 @@ public class JsonModels {
         public int color;
         public int tourneyWinner;
         public int totalGames;
+        public int nameEffect;
     }
 
     // ── mobile/json/koth.jsp (List<List<KothPlayerEntry>>) ────────────────────
@@ -191,6 +198,7 @@ public class JsonModels {
         public int color;
         public int tourneyWinner;
         public String lastGame;
+        public int nameEffect;
     }
 
     // ── gameServer/messageJson?mid=N (one private message + the message it replied to) ──

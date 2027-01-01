@@ -158,11 +158,35 @@
         android:id="@+id/infoLabel"
         android:layout_below="@id/avatarLabel"
         android:layout_alignParentStart="true" />
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:minHeight="45dp"
+        android:gravity="center_vertical"
+        android:textAppearance="?android:attr/textAppearanceMedium"
+        android:text="@string/name_effects_anyway"
+        android:textStyle="bold"
+        android:visibility="gone"
+        android:id="@+id/nameEffectsAnywayLabel"
+        android:layout_below="@id/infoLabel"
+        android:layout_toStartOf="@+id/nameEffectsAnywayToggleButton"
+        android:layout_alignParentStart="true" />
+    <ToggleButton
+        android:layout_width="wrap_content"
+        android:layout_height="45dp"
+        android:background="@android:color/transparent"
+        android:checked="false"
+        android:textOn="@string/yes"
+        android:textOff="@string/no"
+        android:visibility="gone"
+        android:id="@+id/nameEffectsAnywayToggleButton"
+        android:layout_below="@id/infoLabel"
+        android:layout_alignParentEnd="true" />
     <Button
         android:layout_width="match_parent"
         android:id="@+id/preferencesButton"
         android:layout_height="wrap_content"
-        android:layout_below="@id/infoLabel"
+        android:layout_below="@id/nameEffectsAnywayLabel"
         android:text="@string/preferences_at_pente_org"
         android:layout_marginTop="5dp"/>
     <TextView
@@ -185,9 +209,17 @@
         android:layout_marginTop="5dp"/>
     <Button
         android:layout_width="match_parent"
-        android:id="@+id/avatarButton"
+        android:id="@+id/nameEffectButton"
         android:layout_height="wrap_content"
         android:layout_below="@id/colorButton"
+        android:text="@string/name_effect"
+        android:visibility="gone"
+        android:layout_marginTop="5dp"/>
+    <Button
+        android:layout_width="match_parent"
+        android:id="@+id/avatarButton"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/nameEffectButton"
         android:text="@string/change_avatar"
         android:layout_marginTop="5dp"/>
     <Button

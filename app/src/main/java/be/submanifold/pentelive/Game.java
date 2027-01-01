@@ -53,6 +53,7 @@ public class Game implements Parcelable {
     private String mPrivateGame;
     private int mNameColor;
     private int mCrown;
+    private int mNameEffect;
     private JsonModels.GameResponse mGameJson;
     // Fingerprint of mGameJson when the last move was submitted; compared by checkMoveApplied. Not parcelled.
     private String lastSubmitFingerprint;
@@ -188,6 +189,14 @@ public class Game implements Parcelable {
         return this.mCrown;
     }
 
+    public int getNameEffect() {
+        return this.mNameEffect;
+    }
+
+    public void setNameEffect(int nameEffect) {
+        this.mNameEffect = nameEffect;
+    }
+
     public boolean isActive() {
 //        return true;
         return mActive;
@@ -239,6 +248,7 @@ public class Game implements Parcelable {
         mPrivateGame = in.readString();
         mNameColor = in.readInt();
         mCrown = in.readInt();
+        mNameEffect = in.readInt();
         mMovesList = (ArrayList<Integer>) ParcelCompat.readSerializable(in, Game.class.getClassLoader(), ArrayList.class);
         mActive = in.readByte() != 0;
         mLocalizedTime = in.readString();
@@ -266,6 +276,7 @@ public class Game implements Parcelable {
         dest.writeString(mPrivateGame);
         dest.writeInt(mNameColor);
         dest.writeInt(mCrown);
+        dest.writeInt(mNameEffect);
         dest.writeSerializable((ArrayList<Integer>) mMovesList);
         dest.writeByte((byte) (mActive ? 1 : 0));
         dest.writeString(mLocalizedTime);
