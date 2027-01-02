@@ -4,11 +4,15 @@ package be.submanifold.pentelive;
 enum NameEffectAccess {
     HIDDEN, PREVIEW, CHOOSE;
 
-    static NameEffectAccess of(boolean loggedIn, boolean canChoose) {
+    static NameEffectAccess of(boolean loggedIn, boolean dashboardLoaded, boolean canChoose) {
         if (!loggedIn) {
             return HIDDEN;
         }
-        return canChoose ? CHOOSE : PREVIEW;
+        if (canChoose) {
+            return CHOOSE;
+        }
+        // not loaded yet: this may be a Patron
+        return dashboardLoaded ? PREVIEW : HIDDEN;
     }
 
     /** Whether OK sends the choice: only CHOOSE, and only a changed one. */

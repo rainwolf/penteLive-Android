@@ -19,10 +19,18 @@ public class NameEffectAccessTest {
 
     @Test
     public void access() {
-        assertEquals(HIDDEN, NameEffectAccess.of(false, false));
-        assertEquals(HIDDEN, NameEffectAccess.of(false, true));
-        assertEquals(PREVIEW, NameEffectAccess.of(true, false));
-        assertEquals(CHOOSE, NameEffectAccess.of(true, true));
+        assertEquals(HIDDEN, NameEffectAccess.of(false, true, false));
+        assertEquals(HIDDEN, NameEffectAccess.of(false, true, true));
+        assertEquals(PREVIEW, NameEffectAccess.of(true, true, false));
+        assertEquals(CHOOSE, NameEffectAccess.of(true, true, true));
+    }
+
+    /** Before the dashboard has loaded the flag is false for a Patron too, who must not be told to buy Patron. */
+    @Test
+    public void noPreviewBeforeTheDashboardHasLoaded() {
+        assertEquals(HIDDEN, NameEffectAccess.of(true, false, false));
+        // a reload after a purchase can set the flag first
+        assertEquals(CHOOSE, NameEffectAccess.of(true, false, true));
     }
 
     @Test
@@ -37,6 +45,7 @@ public class NameEffectAccessTest {
     public void settingsUseTheAccess() throws IOException {
         String s = read("src/main/java/be/submanifold/pentelive/SettingsActivity.java");
         assertFalse(s.contains("PentePlayer.canChooseNameEffect ? View.VISIBLE"));
+        assertTrue(s.contains("PentePlayer.kidStatusKnown, PentePlayer.canChooseNameEffect)"));
         assertEquals(1, count(s, ".saves("));
         assertEquals(1, count(s, "changeNameEffect="));
         for (String dir : new String[] {"values", "values-de"}) {

@@ -172,7 +172,7 @@ public class SettingsActivity extends AppCompatActivity {
     }
 
     private static NameEffectAccess nameEffectAccess() {
-        return NameEffectAccess.of(PentePlayer.isLoggedIn(), PentePlayer.canChooseNameEffect);
+        return NameEffectAccess.of(PentePlayer.isLoggedIn(), PentePlayer.kidStatusKnown, PentePlayer.canChooseNameEffect);
     }
 
     /** Every row shows the player's own name; its effect plays when the row appears and when it is tapped. */
