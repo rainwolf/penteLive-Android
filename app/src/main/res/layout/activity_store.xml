@@ -61,6 +61,7 @@
                 android:text="@string/store_manage_subscription" />
 
             <TextView
+                android:id="@+id/autoRenewDisclosure"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="5dp"

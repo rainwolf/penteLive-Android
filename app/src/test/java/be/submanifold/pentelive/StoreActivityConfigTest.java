@@ -62,6 +62,17 @@ public class StoreActivityConfigTest {
         assertFalse(storeActivity().contains("else if (info == null)"));
     }
 
+    /** It names Google Play billing and "Manage subscription", so it shows only together with that button. */
+    @Test
+    public void renewalDisclosureShowsOnlyWithTheManageButton() throws IOException {
+        assertTrue(read("src/main/res/layout/activity_store.xml").matches(
+                "(?s).*<TextView\\s+android:id=\"@\\+id/autoRenewDisclosure\"[^>]*@string/store_auto_renew_disclosure\".*"));
+        String source = storeActivity();
+        assertTrue(source.contains("boolean showManage = cards == null || cards.showManage;"));
+        assertTrue(source.contains("showView(R.id.manageSubscriptionButton, showManage);"));
+        assertTrue(source.contains("showView(R.id.autoRenewDisclosure, showManage);"));
+    }
+
     @Test
     public void tiersAreBoughtThroughBuyTier() throws IOException {
         String source = storeActivity();

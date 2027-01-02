@@ -165,7 +165,9 @@ public class StoreActivity extends AppCompatActivity {
             until.setVisibility(View.GONE);
         }
         showTierCards(tierCards);
-        showView(R.id.manageSubscriptionButton, cards == null || cards.showManage);
+        boolean showManage = cards == null || cards.showManage;
+        showView(R.id.manageSubscriptionButton, showManage);
+        showView(R.id.autoRenewDisclosure, showManage);
         showView(R.id.monthPassCard, cards == null || cards.showMonthPass);
         showView(R.id.monthPassStacksNote, cards != null && cards.showMonthPassStacksNote);
         showView(R.id.vacationCard, cards != null && cards.showVacation);
