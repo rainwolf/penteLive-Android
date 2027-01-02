@@ -25,7 +25,7 @@ public class TierCardsTest {
     }
 
     private static StoreInfo info(Long until, StoreInfo.Subscription sub, String otherStore) {
-        return new StoreInfo("1.a", true, until, false, Arrays.asList(S, P), sub, otherStore);
+        return new StoreInfo("1.a", true, until, Arrays.asList(S, P), sub, otherStore);
     }
 
     /** "status/action" per card, with "/warn" for the overlap warning. */
@@ -119,7 +119,7 @@ public class TierCardsTest {
         StoreInfo both = info(null, null, null);
         assertEquals(1, TierCards.of(both, Collections.singleton(S), NOW).size());
         assertEquals(0, TierCards.of(both, Collections.<String>emptySet(), NOW).size());
-        StoreInfo noTiers = new StoreInfo("1.a", true, null, false, Collections.<String>emptyList(), null, null);
+        StoreInfo noTiers = new StoreInfo("1.a", true, null, Collections.<String>emptyList(), null, null);
         assertEquals(0, TierCards.of(noTiers, new HashSet<>(Arrays.asList(S, P)), NOW).size());
     }
 }

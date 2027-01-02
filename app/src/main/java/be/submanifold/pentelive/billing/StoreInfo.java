@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * The reply of GET /gameServer/googlePlayPurchase:
- * {"accountId": "...", "vacationAllowed": bool, "subscribedUntil": epoch ms or null, "autoRenewing": bool,
+ * {"accountId": "...", "vacationAllowed": bool, "subscribedUntil": epoch ms or null,
  * "tiers": [product ids], "subscription": {@link Subscription} or null, "otherStore": store name or null}.
  */
 public final class StoreInfo {
@@ -21,8 +21,6 @@ public final class StoreInfo {
     public final boolean vacationAllowed;
     /** End of the current entitlement in epoch ms, or null when the player has none. */
     public final Long subscribedUntil;
-    /** Whether the player has an active or in-grace Play yearly subscription. */
-    public final boolean autoRenewing;
     /** Product ids of the tiers the server sells; unmodifiable, empty for a server without tiers. */
     public final List<String> tiers;
     /** The player's Google Play subscription, or null when there is none. */
@@ -30,17 +28,11 @@ public final class StoreInfo {
     /** The other store with a live subscription: null, "app_store", or a value this app does not know. */
     public final String otherStore;
 
-    public StoreInfo(String accountId, boolean vacationAllowed, Long subscribedUntil, boolean autoRenewing) {
-        this(accountId, vacationAllowed, subscribedUntil, autoRenewing,
-                Collections.<String>emptyList(), null, null);
-    }
-
-    public StoreInfo(String accountId, boolean vacationAllowed, Long subscribedUntil, boolean autoRenewing,
+    public StoreInfo(String accountId, boolean vacationAllowed, Long subscribedUntil,
                      List<String> tiers, Subscription subscription, String otherStore) {
         this.accountId = accountId;
         this.vacationAllowed = vacationAllowed;
         this.subscribedUntil = subscribedUntil;
-        this.autoRenewing = autoRenewing;
         this.tiers = withoutNulls(tiers);
         this.subscription = subscription;
         this.otherStore = blankToNull(otherStore);
@@ -81,7 +73,6 @@ public final class StoreInfo {
         String accountId;
         Boolean vacationAllowed;
         Long subscribedUntil;
-        Boolean autoRenewing;
         List<String> tiers;
         WireSubscription subscription;
         String otherStore;
@@ -163,7 +154,6 @@ public final class StoreInfo {
         return new StoreInfo(accountId,
                 Boolean.TRUE.equals(wire.vacationAllowed),
                 wire.subscribedUntil,
-                Boolean.TRUE.equals(wire.autoRenewing),
                 wire.tiers,
                 wire.subscription == null ? null : wire.subscription.toSubscription(),
                 wire.otherStore);

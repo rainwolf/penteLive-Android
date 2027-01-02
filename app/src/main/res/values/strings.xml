@@ -661,7 +661,6 @@
     <string name="store_load_failed">Could not load your pente.org account. Check your connection and try again.</string>
     <string name="store_products_unavailable">Purchases are not available right now. Please try again later.</string>
     <string name="store_subscribed_until">Subscribed until %1$s</string>
-    <string name="store_yearly_title">1 year subscription</string>
     <string name="tier_supporter" translatable="false">Supporter</string>
     <string name="tier_patron" translatable="false">Patron</string>
     <string name="store_benefits">• accept public invitations without limits\n• follow as many players as you like\n• request undo in turn-based games\n• keep private notes on your games\n• hide your games from public view\n• alert friends and followers when you want to play live\n• set your name color and avatar\n• search the game database</string>
@@ -669,12 +668,24 @@
     <string name="store_price_per_year">%1$s / year</string>
     <string name="store_buy_yearly">Subscribe</string>
     <string name="store_yearly_overlap">You already have access until the date above. A new subscription starts now and runs alongside your current access; it is not added on after it.</string>
-    <string name="store_yearly_owned">You already have this subscription. Use \"Manage subscription\" below to change or cancel it.</string>
+    <string name="store_plan_renews">Your plan, renews on %1$s</string>
+    <string name="store_plan_until">Your plan until %1$s</string>
+    <string name="store_plan_starts">Starts on %1$s</string>
+    <string name="store_plan_fix_payment">Fix the payment in Google Play.</string>
+    <string name="store_plan_paused">Your plan is paused. Resume it in Google Play.</string>
+    <string name="store_plan_app_store">You subscribe through the App Store. Change it there.</string>
+    <string name="store_plan_elsewhere">You subscribe through another store. Change it there.</string>
+    <string name="store_move_up">Move up to %1$s</string>
+    <string name="store_move_up_note">%1$s starts now. Google charges the yearly price and adds the unused value of %2$s as extra time.</string>
+    <string name="store_move_down">Move down at renewal</string>
+    <string name="store_move_down_note">You keep %1$s until %2$s. Then %3$s starts.</string>
+    <string name="store_stay">Stay on %1$s</string>
+    <string name="store_current_plan">your current plan</string>
     <string name="store_auto_renew_disclosure">(This subscription renews automatically every year at the same price until you cancel it. Payment is charged to your Google Play account. You can cancel at any time with \"Manage subscription\"; you keep access until the end of the year you paid for.)</string>
     <string name="store_manage_subscription">Manage subscription</string>
     <string name="store_eula">Terms of use (EULA)</string>
     <string name="store_month_pass_title">1 month pass</string>
-    <string name="store_month_pass_desc">31 days of all subscriber features. Does not renew.</string>
+    <string name="store_month_pass_desc">31 days of Supporter features. Does not renew.</string>
     <string name="store_month_pass_stacks">Your pass starts when your current access ends.</string>
     <string name="store_buy_month_pass">Buy 1 month: %1$s</string>
     <string name="store_vacation_title">Extra vacation days (no subscription required)</string>

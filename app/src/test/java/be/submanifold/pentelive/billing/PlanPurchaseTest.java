@@ -27,7 +27,7 @@ public class PlanPurchaseTest {
     }
 
     private static StoreInfo info(StoreInfo.Subscription subscription) {
-        return new StoreInfo("1.a", true, null, false, Arrays.asList(S, P), subscription, null);
+        return new StoreInfo("1.a", true, null, Arrays.asList(S, P), subscription, null);
     }
 
     private static StoreInfo none() {

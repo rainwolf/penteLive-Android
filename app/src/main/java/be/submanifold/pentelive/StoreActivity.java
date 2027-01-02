@@ -7,6 +7,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -15,7 +16,9 @@ import androidx.appcompat.widget.Toolbar;
 import java.io.IOException;
 import java.text.DateFormat;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.Date;
+import java.util.List;
 import java.util.Map;
 
 import be.submanifold.pentelive.billing.BillingCodes;
@@ -24,14 +27,14 @@ import be.submanifold.pentelive.billing.Products;
 import be.submanifold.pentelive.billing.PurchaseSender;
 import be.submanifold.pentelive.billing.StoreCards;
 import be.submanifold.pentelive.billing.StoreInfo;
+import be.submanifold.pentelive.billing.Tier;
+import be.submanifold.pentelive.billing.TierCards;
 import be.submanifold.pentelive.net.AuthedHttp;
 
 /** Native Google Play store screen (spec 3.4); replaces the PayPal subscriptions WebView. */
 public class StoreActivity extends AppCompatActivity {
 
     private static final String TAG = "StoreActivity";
-    static final String MANAGE_SUBSCRIPTION_URL =
-            "https://play.google.com/store/account/subscriptions?sku=yearly_subscription&package=be.submanifold.pentelive";
     private static final String PRIVACY_URL = "https://www.pente.org/help/helpWindow.jsp?file=privacyPolicy";
     private static final String EULA_URL = "https://www.pente.org/help/helpWindow.jsp?file=eula";
     private static final String NO_PRICE = "–";
@@ -55,12 +58,11 @@ public class StoreActivity extends AppCompatActivity {
         toolbar.setTitleTextColor(Color.WHITE);
         setSupportActionBar(toolbar);
 
-        findViewById(R.id.buyYearlyButton).setOnClickListener(v -> buy(Products.YEARLY));
         findViewById(R.id.buyMonthPassButton).setOnClickListener(v -> buy(Products.MONTH_PASS));
         findViewById(R.id.buyVacation10Button).setOnClickListener(v -> buy(Products.VACATION_10));
         findViewById(R.id.buyVacation30Button).setOnClickListener(v -> buy(Products.VACATION_30));
         findViewById(R.id.buyVacation60Button).setOnClickListener(v -> buy(Products.VACATION_60));
-        findViewById(R.id.manageSubscriptionButton).setOnClickListener(v -> openExternal(MANAGE_SUBSCRIPTION_URL));
+        findViewById(R.id.manageSubscriptionButton).setOnClickListener(v -> openExternal(StoreCards.manageUrl(info)));
         findViewById(R.id.privacyPolicyButton).setOnClickListener(v -> openInApp(PRIVACY_URL));
         findViewById(R.id.eulaButton).setOnClickListener(v -> openInApp(EULA_URL));
         ((TextView) findViewById(R.id.vacationNote)).setText(
@@ -128,18 +130,18 @@ public class StoreActivity extends AppCompatActivity {
                 if (isFinishing() || isDestroyed()) {
                     return;
                 }
-                if (result != null) {
-                    info = result;
-                    infoFailed = false;
-                } else if (info == null) {
-                    infoFailed = true;
-                }
+                // A failed reload also drops the old info: the store never sells from old account data.
+                info = result;
+                infoFailed = result == null;
                 render();
             }
         }.execute();
     }
 
     private void render() {
+        long now = System.currentTimeMillis();
+        List<TierCards.Card> tierCards = info == null || prices == null
+                ? Collections.emptyList() : TierCards.of(info, prices.keySet(), now);
         boolean billingAvailable = productsCode != BillingCodes.BILLING_UNAVAILABLE;
         TextView status = findViewById(R.id.storeStatus);
         if (infoFailed) {
@@ -148,35 +150,26 @@ public class StoreActivity extends AppCompatActivity {
             showStatus(status, R.string.store_loading);
         } else if (!billingAvailable) {
             showStatus(status, R.string.billing_unavailable);
-        } else if (prices == null || prices.isEmpty()) {
+        } else if (tierCards.isEmpty()) {
             showStatus(status, R.string.store_products_unavailable);
         } else {
             status.setVisibility(View.GONE);
         }
 
-        StoreCards cards = info == null ? null : StoreCards.of(info, System.currentTimeMillis());
+        StoreCards cards = info == null ? null : StoreCards.of(info, now);
         TextView until = findViewById(R.id.subscribedUntilText);
         if (cards != null && cards.showSubscribedUntil) {
-            String date = DateFormat.getDateInstance(DateFormat.MEDIUM).format(new Date(info.subscribedUntil));
-            until.setText(getString(R.string.store_subscribed_until, date));
+            until.setText(getString(R.string.store_subscribed_until, formatDate(info.subscribedUntil)));
             until.setVisibility(View.VISIBLE);
         } else {
             until.setVisibility(View.GONE);
         }
-        boolean yearlyOwned = cards != null && cards.yearlyOwned;
-        showView(R.id.yearlyOverlapWarning, cards != null && cards.showYearlyOverlapWarning);
-        showView(R.id.yearlyOwnedHint, yearlyOwned);
+        showTierCards(tierCards);
+        showView(R.id.manageSubscriptionButton, cards == null || cards.showManage);
         showView(R.id.monthPassCard, cards == null || cards.showMonthPass);
         showView(R.id.monthPassStacksNote, cards != null && cards.showMonthPassStacksNote);
         showView(R.id.vacationCard, cards != null && cards.showVacation);
 
-        ((TextView) findViewById(R.id.yearlyPrice)).setText(
-                getString(R.string.store_price_per_year, priceOrDash(Products.YEARLY)));
-        setUpBuyButton(R.id.buyYearlyButton, Products.YEARLY, getString(R.string.store_buy_yearly), billingAvailable);
-        if (yearlyOwned) {
-            // Play would answer ITEM_ALREADY_OWNED; the hint points to "Manage subscription".
-            findViewById(R.id.buyYearlyButton).setEnabled(false);
-        }
         setUpBuyButton(R.id.buyMonthPassButton, Products.MONTH_PASS,
                 getString(R.string.store_buy_month_pass, priceOrDash(Products.MONTH_PASS)), billingAvailable);
         setUpBuyButton(R.id.buyVacation10Button, Products.VACATION_10,
@@ -185,6 +178,89 @@ public class StoreActivity extends AppCompatActivity {
                 getString(R.string.store_buy_vacation, 30, priceOrDash(Products.VACATION_30)), billingAvailable);
         setUpBuyButton(R.id.buyVacation60Button, Products.VACATION_60,
                 getString(R.string.store_buy_vacation, 60, priceOrDash(Products.VACATION_60)), billingAvailable);
+    }
+
+    private void showTierCards(List<TierCards.Card> cards) {
+        LinearLayout container = findViewById(R.id.tierCards);
+        container.removeAllViews();
+        for (TierCards.Card card : cards) {
+            View item = getLayoutInflater().inflate(R.layout.item_store_tier, container, false);
+            ((TextView) item.findViewById(R.id.tierTitle)).setText(card.tier.titleRes);
+            ((TextView) item.findViewById(R.id.tierBenefits)).setText(card.tier.benefitsRes);
+            ((TextView) item.findViewById(R.id.tierPrice)).setText(
+                    getString(R.string.store_price_per_year, priceOrDash(card.tier.productId)));
+            showText(item.findViewById(R.id.tierStatus), statusText(card));
+            item.findViewById(R.id.tierWarning).setVisibility(card.overlapWarning ? View.VISIBLE : View.GONE);
+            Button button = item.findViewById(R.id.tierButton);
+            showText(button, buttonText(card));
+            button.setOnClickListener(v -> billing().buyTier(this, card.tier.productId, info));
+            showText(item.findViewById(R.id.tierNote), noteText(card));
+            container.addView(item);
+        }
+    }
+
+    /** The line about the player's plan on a tier card, or null for none. */
+    private String statusText(TierCards.Card card) {
+        switch (card.status) {
+            case RENEWS_ON:
+                return getString(R.string.store_plan_renews, formatDate(info.subscription.expires));
+            case UNTIL:
+                return getString(R.string.store_plan_until, formatDate(info.subscription.expires));
+            case STARTS_ON:
+                return getString(R.string.store_plan_starts, formatDate(info.subscription.expires));
+            case FIX_PAYMENT:
+                return getString(R.string.store_plan_fix_payment);
+            case PAUSED:
+                return getString(R.string.store_plan_paused);
+            case OTHER_STORE:
+                return getString("app_store".equals(info.otherStore)
+                        ? R.string.store_plan_app_store : R.string.store_plan_elsewhere);
+            default:
+                return null;
+        }
+    }
+
+    /** The label of a tier card's button, or null for no button. */
+    private String buttonText(TierCards.Card card) {
+        switch (card.action) {
+            case SUBSCRIBE:
+                return getString(R.string.store_buy_yearly);
+            case MOVE_UP:
+                return getString(R.string.store_move_up, getString(card.tier.titleRes));
+            case MOVE_DOWN:
+                return getString(R.string.store_move_down);
+            case STAY:
+                return getString(R.string.store_stay, getString(card.tier.titleRes));
+            default:
+                return null;
+        }
+    }
+
+    /** What a move to the tier of this card costs and when it starts, or null for no note. */
+    private String noteText(TierCards.Card card) {
+        switch (card.action) {
+            case MOVE_UP:
+                return getString(R.string.store_move_up_note, getString(card.tier.titleRes), currentPlanName());
+            case MOVE_DOWN:
+                return getString(R.string.store_move_down_note, currentPlanName(),
+                        formatDate(info.subscription.expires), getString(card.tier.titleRes));
+            default:
+                return null;
+        }
+    }
+
+    private String currentPlanName() {
+        Tier current = Tier.byId(info.subscription.productId);
+        return getString(current == null ? R.string.store_current_plan : current.titleRes);
+    }
+
+    private static String formatDate(long millis) {
+        return DateFormat.getDateInstance(DateFormat.MEDIUM).format(new Date(millis));
+    }
+
+    private static void showText(TextView view, String text) {
+        view.setText(text);
+        view.setVisibility(text == null ? View.GONE : View.VISIBLE);
     }
 
     private void showStatus(TextView status, int textRes) {

@@ -18,7 +18,6 @@ public class StoreInfoTest {
         assertEquals("22.0123456789abcdef0123456789abcdef01234567", info.accountId);
         assertTrue(info.vacationAllowed);
         assertEquals(Long.valueOf(1791763200000L), info.subscribedUntil);
-        assertTrue(info.autoRenewing);
     }
 
     @Test
@@ -27,7 +26,6 @@ public class StoreInfoTest {
         assertEquals("7.abc", info.accountId);
         assertNull(info.subscribedUntil);
         assertFalse(info.vacationAllowed);
-        assertFalse(info.autoRenewing);
     }
 
     @Test
