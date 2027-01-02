@@ -82,6 +82,7 @@ public class TierCardsTest {
         assertEquals("FIX_PAYMENT/NONE FIX_PAYMENT/NONE",
                 show(info(END, sub(S, 1, PAYMENT_PROBLEM, true, null), "app_store")));
         assertEquals("PAUSED/NONE PAUSED/NONE", show(info(null, sub(P, 2, PAUSED, true, null), null)));
+        assertEquals("PAUSED/NONE PAUSED/NONE", show(info(null, sub(P, 2, PAUSED, true, null), "app_store")));
     }
 
     @Test
@@ -103,6 +104,14 @@ public class TierCardsTest {
     public void ownedTierUnknownToThisApp() {
         assertEquals("NONE/MOVE_DOWN NONE/MOVE_DOWN",
                 show(info(END, sub("tier3_yearly", 3, ACTIVE, true, null), null)));
+    }
+
+    @Test
+    public void ownedTierUnknownToThisAppWithTheRankOfAShownTier() {
+        assertEquals("NONE/MOVE_DOWN NONE/NONE",
+                show(info(END, sub("tier2_monthly", 2, ACTIVE, true, null), null)));
+        assertEquals("NONE/NONE NONE/MOVE_UP",
+                show(info(END, sub("tier1_monthly", 1, ACTIVE, true, null), null)));
     }
 
     @Test
