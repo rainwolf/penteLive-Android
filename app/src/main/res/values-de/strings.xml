@@ -372,7 +372,7 @@ An K.o.t.h.-Wettbewerben im Live-Spielmodus nimmt man automatisch teil, sobald m
     <string name="store_plan_app_store">Dein Abo läuft über den App Store. Ändere es dort.</string>
     <string name="store_plan_elsewhere">Dein Abo läuft über einen anderen Store. Ändere es dort.</string>
     <string name="store_move_up">Zu %1$s aufsteigen</string>
-    <string name="store_move_up_note">%1$s beginnt sofort. Google berechnet den Jahrespreis und rechnet den ungenutzten Wert von %2$s als zusätzliche Zeit an.</string>
+    <string name="store_move_up_note">%1$s beginnt sofort. Google berechnet den Jahrespreis und rechnet das, was du für %2$s noch nicht genutzt hast, als zusätzliche Zeit an.</string>
     <string name="store_move_down">Bei der Verlängerung herabstufen</string>
     <string name="store_move_down_note">Du behältst %1$s bis %2$s. Danach beginnt %3$s.</string>
     <string name="store_stay">Bei %1$s bleiben</string>

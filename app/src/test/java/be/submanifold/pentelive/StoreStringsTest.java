@@ -44,6 +44,28 @@ public class StoreStringsTest {
         return result;
     }
 
+    private static String germanText(String key) throws IOException {
+        String xml = new String(Files.readAllBytes(new File("src/main/res/values-de/strings.xml").toPath()),
+                StandardCharsets.UTF_8);
+        Matcher string = Pattern.compile("<string name=\"" + key + "\">(.*?)</string>", Pattern.DOTALL).matcher(xml);
+        assertTrue(key, string.find());
+        return string.group(1);
+    }
+
+    /**
+     * store_current_plan stands in for the name of a tier this app does not know. "dein aktuelles Abo"
+     * is only right as a nominative or accusative, so no sentence may put it where another case is needed.
+     */
+    @Test
+    public void germanMoveNotesReadWithAnUnknownCurrentPlan() throws IOException {
+        String current = germanText("store_current_plan");
+        assertEquals("dein aktuelles Abo", current);
+        String up = String.format(germanText("store_move_up_note"), "Patron", current);
+        assertTrue(up, up.contains("für dein aktuelles Abo"));
+        String down = String.format(germanText("store_move_down_note"), current, "1. Mai", "Supporter");
+        assertTrue(down, down.startsWith("Du behältst dein aktuelles Abo bis "));
+    }
+
     @Test
     public void everyStoreStringHasAGermanTranslation() throws IOException {
         Map<String, Set<String>> english = placeholdersByKey("values");
