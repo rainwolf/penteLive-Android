@@ -659,7 +659,10 @@
     <string name="store_products_unavailable">Purchases are not available right now. Please try again later.</string>
     <string name="store_subscribed_until">Subscribed until %1$s</string>
     <string name="store_yearly_title">1 year subscription</string>
+    <string name="tier_supporter" translatable="false">Supporter</string>
+    <string name="tier_patron" translatable="false">Patron</string>
     <string name="store_benefits">• accept public invitations without limits\n• follow as many players as you like\n• request undo in turn-based games\n• keep private notes on your games\n• hide your games from public view\n• alert friends and followers when you want to play live\n• set your name color and avatar\n• search the game database</string>
+    <string name="store_benefits_patron">Everything in Supporter, plus:\n• an animated name</string>
     <string name="store_price_per_year">%1$s / year</string>
     <string name="store_buy_yearly">Subscribe</string>
     <string name="store_yearly_overlap">You already have access until the date above. A new subscription starts now and runs alongside your current access; it is not added on after it.</string>

@@ -1,5 +1,6 @@
 package be.submanifold.pentelive.billing;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -8,7 +9,8 @@ import java.util.List;
 public final class Products {
 
     public static final String YEARLY = "yearly_subscription";
-    /** Base plan of {@link #YEARLY} whose offer token is launched. */
+    public static final String TIER2 = "tier2_yearly";
+    /** Base plan of every subscription whose offer token is launched. */
     public static final String YEARLY_BASE_PLAN = "yearly";
     public static final String MONTH_PASS = "month_pass";
     public static final String VACATION_10 = "vacation_10";
@@ -16,12 +18,20 @@ public final class Products {
     public static final String VACATION_60 = "vacation_60";
 
     /** Products of Play type SUBS. */
-    public static final List<String> SUBS = Collections.singletonList(YEARLY);
+    public static final List<String> SUBS = subscriptionIds();
     /** Products of Play type INAPP (one-time, consumable). */
     public static final List<String> INAPP = Collections.unmodifiableList(
             Arrays.asList(MONTH_PASS, VACATION_10, VACATION_30, VACATION_60));
 
     private Products() {
+    }
+
+    private static List<String> subscriptionIds() {
+        List<String> ids = new ArrayList<>();
+        for (Tier tier : Tier.ALL) {
+            ids.add(tier.productId);
+        }
+        return Collections.unmodifiableList(ids);
     }
 
     /** Whether {@code productId} is one of the products above. */

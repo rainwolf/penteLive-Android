@@ -65,6 +65,12 @@ public class ResyncSelectorTest {
     }
 
     @Test
+    public void unacknowledgedPatronIsResent() {
+        PurchaseRecord patron = new PurchaseRecord("tier2_yearly", "t-patron", true, false);
+        assertEquals("t-patron", tokens(ResyncSelector.forResync(Arrays.asList(SUB_ACKED, patron), false)));
+    }
+
+    @Test
     public void nullListIsEmpty() {
         assertTrue(ResyncSelector.forResync(null, true).isEmpty());
         assertTrue(ResyncSelector.forUpdate(null).isEmpty());

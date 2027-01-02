@@ -358,6 +358,7 @@ An K.o.t.h.-Wettbewerben im Live-Spielmodus nimmt man automatisch teil, sobald m
     <string name="store_subscribed_until">Abonniert bis %1$s</string>
     <string name="store_yearly_title">Jahresabonnement</string>
     <string name="store_benefits">• öffentliche Einladungen unbegrenzt annehmen\n• beliebig vielen Spielern folgen\n• Rücknahme in rundenbasierten Spielen anfragen\n• private Notizen zu deinen Spielen\n• deine Spiele vor anderen verbergen\n• Freunden und Followern signalisieren, dass du live spielen willst\n• Namensfarbe und Avatar festlegen\n• die Spieldatenbank durchsuchen</string>
+    <string name="store_benefits_patron">Alles aus Supporter und dazu:\n• ein animierter Name</string>
     <string name="store_price_per_year">%1$s / Jahr</string>
     <string name="store_buy_yearly">Abonnieren</string>
     <string name="store_yearly_overlap">Du hast bereits Zugang bis zum oben genannten Datum. Ein neues Abonnement beginnt sofort und läuft parallel zu deinem aktuellen Zugang; es wird nicht hinten angehängt.</string>

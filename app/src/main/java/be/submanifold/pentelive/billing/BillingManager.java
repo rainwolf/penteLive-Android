@@ -358,7 +358,7 @@ public final class BillingManager implements PurchasesUpdatedListener {
                             offer.getOfferToken(), price));
                 }
             }
-            OfferPicker.OfferRef chosen = OfferPicker.pick(offers, Products.YEARLY_BASE_PLAN);
+            OfferPicker.OfferRef chosen = OfferPicker.pick(offers, Tier.byId(productId).basePlanId);
             if (chosen == null) {
                 return;
             }
