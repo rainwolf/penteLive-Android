@@ -93,6 +93,16 @@ public class StoreInfoTest {
     }
 
     @Test
+    public void subscriptionWithoutRankRejectsTheWholeReply() {
+        assertNull(StoreInfo.parse(reply("\"subscription\":{\"productId\":\"tier2_yearly\",\"expires\":5,\"state\":\"active\"}")));
+    }
+
+    @Test
+    public void subscriptionWithoutProductIdRejectsTheWholeReply() {
+        assertNull(StoreInfo.parse(reply("\"subscription\":{\"rank\":2,\"expires\":5,\"state\":\"active\"}")));
+    }
+
+    @Test
     public void oldServerReplyOffersNoTiers() {
         StoreInfo info = StoreInfo.parse(reply("\"autoRenewing\":true"));
         assertTrue(info.tiers.isEmpty());
