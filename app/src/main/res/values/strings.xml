@@ -94,7 +94,7 @@
     <string name="leave_hill">Tap and hold to leave this hill</string>
     <string name="join_hill">Tap and hold to join this hill</string>
     <string name="last_game_on">Last game Played on %1$s</string>
-    <string name="level_up_your_game">Level up your game\n\nThe database allows you to search games in the pente.org database by position. This powerful tool enables you to study and analyze games and opponents, practice opening moves, sort the results by most played or highest win percentage, and filter by player name and winner.\nMore features will be added in the future.\n\nThe database is open to subscribers or new players with at least 1 game in their first 2 months only.</string>
+    <string name="level_up_your_game">Level up your game\n\nThe database allows you to search games in the pente.org database by position. This powerful tool enables you to study and analyze games and opponents, practice opening moves, sort the results by most played or highest win percentage, and filter by player name and winner.\nMore features will be added in the future.\n\nThe database is open to Supporters or new players with at least 1 game in their first 2 months only.</string>
     <string name="home">home</string>
     <string name="post_now">Post now!</string>
     <string name="nothing_to_see_here">Nothing to see here. Post an open invitation to get started?</string>
@@ -162,9 +162,9 @@
     <string name="preferences_at_pente_org">Preferences @ pente.org</string>
     <string name="more_prefs_label">More preferences, such as email settings, can be changed at pente.org.</string>
     <string name="change_color">Change name color</string>
-    <string name="subscribers_only">Name color and avatar are subscriber-only features</string>
+    <string name="subscribers_only">Name color and avatar are Supporter features</string>
     <string name="subscribe_pente_org">Subscribe</string>
-    <string name="subscribe_info">Subscribers can accept public invitations without limits, follow as many players as they like, request undo, keep private notes, set a name color and avatar, and search the game database.</string>
+    <string name="subscribe_info">Supporters can accept public invitations without limits, follow as many players as they like, request undo, keep private notes, set a name color and avatar, and search the game database.</string>
     <string name="registered_for_notifications">Your device has been registered for push notifications.</string>
     <string name="is_your_move_against">It\'s your move against %1$s in a game of %2$s.</string>
     <string name="new_message_from">%1$s sent you a new message!%2$s</string>
@@ -238,7 +238,7 @@
     <string name="following">following</string>
     <string name="hold_to_unfollow">press and hold to unfollow</string>
     <string name="follow_player">follow player</string>
-    <string name="limited_followers">non-subscribers can only follow up to 5 players</string>
+    <string name="limited_followers">players who are not Supporters can only follow up to 5 players</string>
     <string name="database_error">database error, please try again later</string>
     <string name="enter_username">enter username</string>
     <string name="follow">follow</string>
@@ -246,7 +246,7 @@
     <string name="broadcast">broadcast</string>
     <string name="to_followers">alert followers</string>
     <string name="to_friends">alert friends</string>
-    <string name="broadcasting_subscribers_only">sending alerts to followers or friends is a subscribers-only feature</string>
+    <string name="broadcasting_subscribers_only">sending alerts to followers or friends is a Supporter feature</string>
     <string name="broadcast_once_per_hour">You can\'t broadcast more than once per hour</string>
     <string name="broadcast_success">broadcast was successful</string>
     <string name="alert_friends_followers">alert friends or followers you want to play a live game of</string>
@@ -254,12 +254,12 @@
 
 
     <string name="public_invitations_limit_reached">Public invitations limit reached</string>
-    <string name="public_invitations_limit_message">You can accept 2 public invitations for every public invitation you post. To post one, leave the opponent field blank.\n\nSubscribers are not limited.</string>
+    <string name="public_invitations_limit_message">You can accept 2 public invitations for every public invitation you post. To post one, leave the opponent field blank.\n\nSupporters are not limited.</string>
 
 
     <string name="show_tb_only">Show only turn-based</string>
     <string name="feature_not_available">Feature not available</string>
-    <string name="undo_subscribers_only">Requesting undo is a subscriber feature.</string>
+    <string name="undo_subscribers_only">Requesting undo is a Supporter feature.</string>
 
     <string name="hide_from_public">hide game from public view</string>
     <string name="unhide_from_public">unhide game from public view</string>
@@ -747,7 +747,7 @@
     <string name="kid_chat_hint">Only players your parent approved will see your messages.</string>
     <string name="notes_title">Notes</string>
     <string name="notes_has_note">Notes, has a note</string>
-    <string name="notes_subscribers_only">Keep private notes on this game, such as your plan or ideas for later moves. Only you can see them. Notes are a subscriber feature.</string>
+    <string name="notes_subscribers_only">Keep private notes on this game, such as your plan or ideas for later moves. Only you can see them. Notes are a Supporter feature.</string>
     <string name="notes_hint">Your plan or ideas for this game. Only you can see this.</string>
     <string name="notes_save">Save</string>
     <string name="notes_saved">Saved</string>
@@ -756,7 +756,7 @@
     <string name="notes_read_only">Your subscription has ended. You can read this note but not change it.</string>
     <string name="notes_renew_to_edit">Renew to edit</string>
     <string name="notes_load_failed">Could not load your note.</string>
-    <string name="notes_save_failed_subscribers">Could not save: private notes are for subscribers. Your text is still here.</string>
+    <string name="notes_save_failed_subscribers">Could not save: private notes are for Supporters. Your text is still here.</string>
     <string name="notes_save_failed">Could not save your note. Your text is still here.</string>
     <string name="notes_too_long">A note can be at most 2000 characters.</string>
     <string name="notes_discard_title">Discard unsaved changes?</string>
