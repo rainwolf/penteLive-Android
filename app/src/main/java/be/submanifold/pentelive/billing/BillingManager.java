@@ -11,6 +11,8 @@ import androidx.appcompat.app.AlertDialog;
 import com.android.billingclient.api.BillingClient;
 import com.android.billingclient.api.BillingClientStateListener;
 import com.android.billingclient.api.BillingFlowParams;
+import com.android.billingclient.api.BillingFlowParams.ProductDetailsParams.SubscriptionProductReplacementParams;
+import com.android.billingclient.api.BillingFlowParams.SubscriptionUpdateParams;
 import com.android.billingclient.api.BillingResult;
 import com.android.billingclient.api.PendingPurchasesParams;
 import com.android.billingclient.api.ProductDetails;
@@ -81,6 +83,10 @@ public final class BillingManager implements PurchasesUpdatedListener {
     private Map<String, String> offerTokens = new HashMap<>();
     private WeakReference<Activity> host = new WeakReference<>(null);
     private Runnable entitlementListener;
+    /** Whether {@link #buyTier} is still deciding; a second tap meanwhile does nothing. */
+    private boolean planning;
+    /** What the open purchase sheet of {@link #buyTier} does to the subscription, or null. */
+    private PlanPurchase.Change pendingChange;
 
     public BillingManager(Context context) {
         appContext = context.getApplicationContext();
@@ -115,7 +121,7 @@ public final class BillingManager implements PurchasesUpdatedListener {
         }
     }
 
-    /** Queries the yearly subscription and the one-time products, and keeps them for {@link #launch}. */
+    /** Queries the subscriptions and the one-time products, and keeps them for {@link #launch}. */
     public void loadProducts(ProductsListener listener) {
         whenReady(code -> {
             if (code != BillingCodes.OK) {
@@ -154,13 +160,82 @@ public final class BillingManager implements PurchasesUpdatedListener {
     }
 
     /**
-     * Opens Play's purchase sheet for a product {@link #loadProducts} returned, tagged with
+     * Opens Play's purchase sheet for a one-time product {@link #loadProducts} returned, tagged with
      * the server's account id. Returns false, launching nothing, when that product is not
      * loaded; the caller then reports it. Otherwise every result arrives in
      * {@link #onPurchasesUpdated}, which also shows the error when launchBillingFlow fails at
      * once (Play Billing posts that failure to the listener as well as returning it).
      */
     public boolean launch(Activity activity, String productId, String accountId) {
+        return launchFlow(activity, productId, accountId, null);
+    }
+
+    /**
+     * Buys the tier {@code productId}, or moves the player's current subscription to it, as
+     * {@link PlanPurchase} decides from the subscriptions of this Google account. Shows a
+     * message when it opens no purchase sheet; results arrive in {@link #onPurchasesUpdated}.
+     */
+    public void buyTier(Activity activity, String productId, StoreInfo info) {
+        if (planning) {
+            return;
+        }
+        planning = true;
+        whenReady(code -> {
+            if (code != BillingCodes.OK) {
+                planning = false;
+                showResponseError(BillingCodes.classify(code));
+                return;
+            }
+            // A plan on hold or paused is still owned: buying next to it would be a second one.
+            client.queryPurchasesAsync(QueryPurchasesParams.newBuilder()
+                    .setProductType(BillingClient.ProductType.SUBS)
+                    .includeSuspendedSubscriptions(true).build(), (result, purchases) -> {
+                int resultCode = result.getResponseCode();
+                List<PurchaseRecord> records = toRecords(purchases);
+                main.post(() -> {
+                    planning = false;
+                    if (resultCode != BillingCodes.OK) {
+                        showResponseError(BillingCodes.classify(resultCode));
+                        return;
+                    }
+                    if (activity.isFinishing() || activity.isDestroyed()) {
+                        return;
+                    }
+                    act(activity, productId, info, PlanPurchase.decide(info, productId, records));
+                });
+            });
+        });
+    }
+
+    private void act(Activity activity, String productId, StoreInfo info, PlanPurchase.Decision decision) {
+        switch (decision.kind) {
+            case BUY:
+            case REPLACE:
+                pendingChange = decision.change;
+                if (!launchFlow(activity, productId, info.accountId,
+                        decision.kind == PlanPurchase.Kind.REPLACE ? decision : null)) {
+                    pendingChange = null;
+                    showResponseError(BillingCodes.classify(BillingCodes.ITEM_UNAVAILABLE));
+                }
+                break;
+            case OTHER_PENTE_ACCOUNT:
+                show(R.string.billing_plan_other_account);
+                // It may also be this player's own purchase that has not reached the server yet.
+                resync(false);
+                break;
+            case OTHER_GOOGLE_ACCOUNT:
+                show(R.string.billing_plan_other_google);
+                break;
+            case NOT_OFFERED:
+                // The screen was out of date: let it reload.
+                notifyEntitlementListener();
+                break;
+        }
+    }
+
+    /** Opens the purchase sheet; {@code replacement} names the subscription to replace, or is null. */
+    private boolean launchFlow(Activity activity, String productId, String accountId,
+                               PlanPurchase.Decision replacement) {
         ProductDetails details = productDetails.get(productId);
         String offerToken = offerTokens.get(productId);
         if (details == null || (Products.isSubscription(productId) && offerToken == null)) {
@@ -171,11 +246,18 @@ public final class BillingManager implements PurchasesUpdatedListener {
         if (offerToken != null) {
             product.setOfferToken(offerToken);
         }
-        BillingFlowParams params = BillingFlowParams.newBuilder()
-                .setProductDetailsParamsList(Collections.singletonList(product.build()))
-                .setObfuscatedAccountId(accountId)
-                .build();
-        client.launchBillingFlow(activity, params);
+        BillingFlowParams.Builder flow = BillingFlowParams.newBuilder().setObfuscatedAccountId(accountId);
+        if (replacement != null) {
+            product.setSubscriptionProductReplacementParams(SubscriptionProductReplacementParams.newBuilder()
+                    .setOldProductId(replacement.oldProductId)
+                    .setReplacementMode(replacement.mode)
+                    .build());
+            flow.setSubscriptionUpdateParams(SubscriptionUpdateParams.newBuilder()
+                    .setOldPurchaseToken(replacement.oldToken)
+                    .build());
+        }
+        flow.setProductDetailsParamsList(Collections.singletonList(product.build()));
+        client.launchBillingFlow(activity, flow.build());
         return true;
     }
 
@@ -219,7 +301,7 @@ public final class BillingManager implements PurchasesUpdatedListener {
                     if (selected.isEmpty() && !explicit) {
                         return;
                     }
-                    sendInBackground(selected, explicit, false);
+                    sendInBackground(selected, explicit, false, null);
                 });
             };
             client.queryPurchasesAsync(QueryPurchasesParams.newBuilder()
@@ -234,6 +316,8 @@ public final class BillingManager implements PurchasesUpdatedListener {
         int code = result.getResponseCode();
         List<PurchaseRecord> records = toRecords(purchases);
         main.post(() -> {
+            PlanPurchase.Change change = pendingChange;
+            pendingChange = null;
             BillingCodes.Outcome outcome = BillingCodes.classify(code);
             if (outcome != BillingCodes.Outcome.PROCEED) {
                 showResponseError(outcome);
@@ -251,7 +335,11 @@ public final class BillingManager implements PurchasesUpdatedListener {
                 for (PurchaseRecord purchase : selected) {
                     handledTokens.add(purchase.purchaseToken);
                 }
-                sendInBackground(selected, false, true);
+                sendInBackground(selected, false, true, change);
+            } else if (change != null) {
+                // Play accepted the change but named no paid purchase: look for one and reload.
+                resync(false);
+                notifyEntitlementListener();
             }
         });
     }
@@ -358,7 +446,7 @@ public final class BillingManager implements PurchasesUpdatedListener {
                             offer.getOfferToken(), price));
                 }
             }
-            OfferPicker.OfferRef chosen = OfferPicker.pick(offers, Products.YEARLY_BASE_PLAN);
+            OfferPicker.OfferRef chosen = OfferPicker.pick(offers, Tier.byId(productId).basePlanId);
             if (chosen == null) {
                 return;
             }
@@ -399,7 +487,8 @@ public final class BillingManager implements PurchasesUpdatedListener {
         return records;
     }
 
-    private void sendInBackground(List<PurchaseRecord> purchases, boolean explicit, boolean fromPurchaseFlow) {
+    private void sendInBackground(List<PurchaseRecord> purchases, boolean explicit, boolean fromPurchaseFlow,
+                                  PlanPurchase.Change change) {
         new BackgroundTask<Void, PurchaseSender.Outcome>() {
             @Override
             protected PurchaseSender.Outcome doInBackground(Void... params) {
@@ -408,12 +497,13 @@ public final class BillingManager implements PurchasesUpdatedListener {
 
             @Override
             protected void onPostExecute(PurchaseSender.Outcome outcome) {
-                present(outcome, fromPurchaseFlow);
+                present(outcome, fromPurchaseFlow, change);
             }
         }.execute();
     }
 
-    private void present(PurchaseSender.Outcome outcome, boolean fromPurchaseFlow) {
+    /** {@code change} is what a flow of {@link #buyTier} did to the subscription, else null. */
+    private void present(PurchaseSender.Outcome outcome, boolean fromPurchaseFlow, PlanPurchase.Change change) {
         rejectedTokens.addAll(outcome.rejectedTokens);
         handledTokens.addAll(outcome.handledTokens);
         if (fromPurchaseFlow) {
@@ -421,16 +511,20 @@ public final class BillingManager implements PurchasesUpdatedListener {
             handledTokens.removeAll(outcome.failedTokens);
         }
         for (ReplyMessage message : outcome.messages) {
-            int res = messageRes(message);
+            int res = messageRes(change == null ? message : change.adjust(message));
             if (res != 0) {
                 show(res);
             }
         }
         if (outcome.reloadPlayer) {
             PentePlayer.reloadSubscriberFlags();
-            if (entitlementListener != null) {
-                entitlementListener.run();
-            }
+            notifyEntitlementListener();
+        }
+    }
+
+    private void notifyEntitlementListener() {
+        if (entitlementListener != null) {
+            entitlementListener.run();
         }
     }
 
@@ -438,6 +532,8 @@ public final class BillingManager implements PurchasesUpdatedListener {
         switch (message) {
             case THANK_YOU:
                 return R.string.billing_thank_you;
+            case PLAN_CHANGED:
+                return R.string.billing_plan_changed;
             case LINKED_TO_OTHER_ACCOUNT:
                 return R.string.billing_linked_other_account;
             case VACATION_REFUNDED:

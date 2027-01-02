@@ -6,6 +6,8 @@ public enum ReplyMessage {
     NONE,
     /** "Thank you for subscribing!" */
     THANK_YOU,
+    /** The player moved to a lower tier or took a planned change back: confirmed, but no thanks. */
+    PLAN_CHANGED,
     /** "This purchase is linked to another pente.org account." */
     LINKED_TO_OTHER_ACCOUNT,
     /** "Vacation days can't be bought while you play in a turn-based tournament. ..." */

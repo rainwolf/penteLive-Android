@@ -114,8 +114,7 @@ public class SettingsActivity extends AppCompatActivity {
             intent.putExtra("url", url);
             startActivity(intent);
         });
-        findViewById(R.id.subscribeButton).setOnClickListener(v ->
-                startActivity(new Intent(SettingsActivity.this, StoreActivity.class)));
+        findViewById(R.id.subscribeButton).setOnClickListener(v -> openStore());
         findViewById(R.id.restorePurchasesButton).setOnClickListener(v -> MyApplication.billing().resync(true));
         // X1: notifications are owned by the system; this row shows their state and opens them.
         findViewById(R.id.notificationSettingsButton).setOnClickListener(v -> startActivity(
@@ -168,8 +167,18 @@ public class SettingsActivity extends AppCompatActivity {
         });
     }
 
+    private void openStore() {
+        startActivity(new Intent(this, StoreActivity.class));
+    }
+
+    private static NameEffectAccess nameEffectAccess() {
+        return NameEffectAccess.of(PentePlayer.isLoggedIn(), PentePlayer.kidStatusKnown, PentePlayer.canChooseNameEffect);
+    }
+
     /** Every row shows the player's own name; its effect plays when the row appears and when it is tapped. */
     private void chooseNameEffect() {
+        // asked at the tap, so a purchase made meanwhile counts
+        NameEffectAccess access = nameEffectAccess();
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         final Context context = builder.getContext();
         ArrayAdapter<String> adapter = new ArrayAdapter<String>(context, android.R.layout.select_dialog_singlechoice,
@@ -188,14 +197,19 @@ public class SettingsActivity extends AppCompatActivity {
             }
         };
         final int[] selected = {NameEffectTracker.choiceIndex(PentePlayer.nameEffectChoice)};
-        builder.setTitle(R.string.name_effect)
+        boolean preview = access == NameEffectAccess.PREVIEW;
+        builder.setTitle(preview ? R.string.name_effects_patron : R.string.name_effect)
                 .setSingleChoiceItems(adapter, selected[0], (dialog, which) -> {
                     selected[0] = which;
                     NameEffects.replay(((AlertDialog) dialog).getListView(), String.valueOf(which));
                 })
-                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                .setPositiveButton(preview ? R.string.name_effects_see_patron : android.R.string.ok, (dialog, which) -> {
+                    if (preview) {
+                        openStore();
+                        return;
+                    }
                     int choice = selected[0] + 1;
-                    if (choice != PentePlayer.nameEffectChoice) {
+                    if (access.saves(choice, PentePlayer.nameEffectChoice)) {
                         PentePlayer.nameEffectChoice = choice;
                         new ChangeColorTask("changeNameEffect=" + choice).execute((Void) null);
                     }
@@ -207,7 +221,7 @@ public class SettingsActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        findViewById(R.id.nameEffectButton).setVisibility(PentePlayer.canChooseNameEffect ? View.VISIBLE : View.GONE);
+        findViewById(R.id.nameEffectButton).setVisibility(nameEffectAccess() == NameEffectAccess.HIDDEN ? View.GONE : View.VISIBLE);
         // only where it makes a difference: animations are off on this device
         int anyway = ValueAnimator.areAnimatorsEnabled() ? View.GONE : View.VISIBLE;
         findViewById(R.id.nameEffectsAnywayLabel).setVisibility(anyway);

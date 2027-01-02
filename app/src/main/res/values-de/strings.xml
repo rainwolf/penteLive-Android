@@ -100,7 +100,7 @@ Versuche es wieder, wenn das jetzige Spiel gegen den Computer-Gegner beendet ist
     <string name="level_up_your_game">
 Erhöhe dein spielerisches Können\n\nMit Hilfe der Datenbank kannst du, von jeglichen Spielstellungen ausgehend, sämtliche diesen entsprechende Spiele recherchieren, die auf pente.org gespeichert sind. Dieses mächtige Werkzeug ermöglicht
 es dir, Spiele und (Gegen-) Spieler zu studieren und analysieren, Eröffnungen zu testen, Züge nach ihrer Häufigkeit oder höchstem Gewinnprozentsatz zu sortieren, sowie die Ergebnisse nach Spielername und Gewinner zu filtern.\nWeitere Features
-werden in der Zukunft noch hinzugefügt.\n\nDie Datenbank ist offen für Abonnenten sowie für neue Spieler mit mindestens einem Spiel in ihren ersten zwei Monaten.
+werden in der Zukunft noch hinzugefügt.\n\nDie Datenbank ist offen für Supporter sowie für neue Spieler mit mindestens einem Spiel in ihren ersten zwei Monaten.
 </string>
     <string name="home">Startseite</string>
     <string name="post_now">Poste jetzt!</string>
@@ -183,10 +183,10 @@ Das Laden von Avataren beansprucht mehr Daten, nutze diese Option, wenn deine Ve
 Weitere Benutzereinstellungen, wie z. B. E-Mail-Einstellungen, können auf pente.org gemacht werden.
 </string>
     <string name="change_color">Farbe des Benutzernamens ändern</string>
-    <string name="subscribers_only">Farbige Benutzernamen und Avatare sind Abonnenten-Features</string>
+    <string name="subscribers_only">Farbige Benutzernamen und Avatare sind Supporter-Funktionen</string>
     <string name="subscribe_pente_org">Abonnieren</string>
     <string name="subscribe_info">
-Abonnenten können unbegrenzt öffentliche Einladungen annehmen, beliebig vielen Spielern folgen, Rücknahmen anfragen, private Notizen machen, Namensfarbe und Avatar festlegen und die Spieldatenbank durchsuchen.
+Supporter können unbegrenzt öffentliche Einladungen annehmen, beliebig vielen Spielern folgen, Rücknahmen anfragen, private Notizen machen, Namensfarbe und Avatar festlegen und die Spieldatenbank durchsuchen.
 </string>
     <string name="registered_for_notifications">
 Dein Gerät wurde für Push-Mitteilungen registriert.
@@ -279,7 +279,7 @@ An K.o.t.h.-Wettbewerben im Live-Spielmodus nimmt man automatisch teil, sobald m
     <string name="following">folgen</string>
     <string name="hold_to_unfollow">Drücken und halten zum Entfolgen</string>
     <string name="follow_player">Folge Spieler</string>
-    <string name="limited_followers">Nicht-Abonnenten können max. 5 Spielern folgen</string>
+    <string name="limited_followers">Wer kein Supporter ist, kann max. 5 Spielern folgen</string>
     <string name="database_error">Datenbank-Fehler, bitte versuche es später erneut</string>
     <string name="enter_username">Benutzernamen eingeben</string>
     <string name="follow">Folgen</string>
@@ -287,16 +287,16 @@ An K.o.t.h.-Wettbewerben im Live-Spielmodus nimmt man automatisch teil, sobald m
     <string name="broadcast">Broadcast</string>
     <string name="to_followers">signalisiert den Followern</string>
     <string name="to_friends">signalisiert den Freunden</string>
-    <string name="broadcasting_subscribers_only">Signale an Follower oder Freunde zu senden ist ein Feature nur für Abonnenten</string>
+    <string name="broadcasting_subscribers_only">Signale an Follower oder Freunde zu senden ist eine Supporter-Funktion</string>
     <string name="broadcast_once_per_hour">Du kannst nicht öfter als einmal pro Stunde broadcasten</string>
     <string name="broadcast_success">Broadcast war erfolgreich</string>
     <string name="alert_friends_followers">Signalisiere Freunden oder Followern, dass du live spielen willst</string>
     <string name="live_game_alert">%1$s möchte live eine Runde %2$s spielen</string>
 
 
-    <string name="undo_subscribers_only">Rücknahmen anzufragen ist eine Abonnentenfunktion.</string>
+    <string name="undo_subscribers_only">Rücknahmen anzufragen ist eine Supporter-Funktion.</string>
     <string name="public_invitations_limit_reached">Das Limit an öffentlichen Einladungen ist erreicht</string>
-    <string name="public_invitations_limit_message">Für jede öffentliche Einladung, die du postest, darfst du 2 öffentliche Einladungen akzeptieren. Um eine zu posten, lasse das Gegner-Feld frei.\n\nFür Abonnenten gilt diese Einschränkung nicht.</string>
+    <string name="public_invitations_limit_message">Für jede öffentliche Einladung, die du postest, darfst du 2 öffentliche Einladungen akzeptieren. Um eine zu posten, lasse das Gegner-Feld frei.\n\nFür Supporter gilt diese Einschränkung nicht.</string>
 
     <string name="arena_create_table">Arena-Tisch erstellen</string>
     <string name="arena_create_button">Tisch erstellen</string>
@@ -350,23 +350,38 @@ An K.o.t.h.-Wettbewerben im Live-Spielmodus nimmt man automatisch teil, sobald m
     <string name="billing_no_valid_purchase">Kein gültiger Kauf zum Wiederherstellen.</string>
     <string name="billing_nothing_to_restore">Keine Käufe zum Wiederherstellen.</string>
     <string name="billing_already_owned">Dieses Google-Konto besitzt diesen Artikel bereits. Er ist möglicherweise mit einem anderen pente.org-Konto verknüpft. Verwende „Käufe wiederherstellen“.</string>
+    <string name="billing_plan_changed">Deine Änderung ist gespeichert.</string>
+    <string name="billing_plan_other_account">Das Abonnement dieses Google-Kontos gehört zu einem anderen pente.org-Konto. Wenn es deines ist, verwende „Käufe wiederherstellen“ in den Einstellungen.</string>
+    <string name="billing_plan_other_google">Dein Abonnement wurde mit einem anderen Google-Konto gekauft. Wechsle in Google Play zu diesem Konto oder verwende „Abo verwalten“.</string>
     <string name="billing_unavailable">Google Play-Käufe sind auf diesem Gerät nicht verfügbar.</string>
     <string name="billing_error">Der Kauf konnte nicht abgeschlossen werden. Bitte versuche es später erneut.</string>
     <string name="store_loading">Wird geladen…</string>
     <string name="store_load_failed">Dein pente.org-Konto konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.</string>
     <string name="store_products_unavailable">Käufe sind derzeit nicht verfügbar. Bitte versuche es später erneut.</string>
     <string name="store_subscribed_until">Abonniert bis %1$s</string>
-    <string name="store_yearly_title">Jahresabonnement</string>
     <string name="store_benefits">• öffentliche Einladungen unbegrenzt annehmen\n• beliebig vielen Spielern folgen\n• Rücknahme in rundenbasierten Spielen anfragen\n• private Notizen zu deinen Spielen\n• deine Spiele vor anderen verbergen\n• Freunden und Followern signalisieren, dass du live spielen willst\n• Namensfarbe und Avatar festlegen\n• die Spieldatenbank durchsuchen</string>
+    <string name="store_benefits_patron">Alles aus Supporter und dazu:\n• ein animierter Name</string>
     <string name="store_price_per_year">%1$s / Jahr</string>
     <string name="store_buy_yearly">Abonnieren</string>
     <string name="store_yearly_overlap">Du hast bereits Zugang bis zum oben genannten Datum. Ein neues Abonnement beginnt sofort und läuft parallel zu deinem aktuellen Zugang; es wird nicht hinten angehängt.</string>
-    <string name="store_yearly_owned">Du hast dieses Abonnement bereits. Über „Abo verwalten“ unten kannst du es ändern oder kündigen.</string>
+    <string name="store_plan_renews">Dein Abo, verlängert sich am %1$s</string>
+    <string name="store_plan_until">Dein Abo bis %1$s</string>
+    <string name="store_plan_starts">Beginnt am %1$s</string>
+    <string name="store_plan_fix_payment">Behebe das Zahlungsproblem in Google Play.</string>
+    <string name="store_plan_paused">Dein Abo ist pausiert. Setze es in Google Play fort.</string>
+    <string name="store_plan_app_store">Dein Abo läuft über den App Store. Ändere es dort.</string>
+    <string name="store_plan_elsewhere">Dein Abo läuft über einen anderen Store. Ändere es dort.</string>
+    <string name="store_move_up">Zu %1$s aufsteigen</string>
+    <string name="store_move_up_note">%1$s beginnt sofort. Google berechnet den Jahrespreis und rechnet das, was du für %2$s noch nicht genutzt hast, als zusätzliche Zeit an.</string>
+    <string name="store_move_down">Bei der Verlängerung herabstufen</string>
+    <string name="store_move_down_note">Du behältst %1$s bis %2$s. Danach beginnt %3$s.</string>
+    <string name="store_stay">Bei %1$s bleiben</string>
+    <string name="store_current_plan">dein aktuelles Abo</string>
     <string name="store_auto_renew_disclosure">(Dieses Abonnement verlängert sich jedes Jahr automatisch zum gleichen Preis, bis du es kündigst. Die Zahlung wird über dein Google Play-Konto abgerechnet. Du kannst jederzeit über „Abo verwalten“ kündigen; der Zugang bleibt bis zum Ende des bezahlten Jahres bestehen.)</string>
     <string name="store_manage_subscription">Abo verwalten</string>
     <string name="store_eula">Nutzungsbedingungen (EULA)</string>
     <string name="store_month_pass_title">1-Monats-Pass</string>
-    <string name="store_month_pass_desc">31 Tage alle Abonnentenfunktionen. Verlängert sich nicht.</string>
+    <string name="store_month_pass_desc">31 Tage Supporter-Funktionen. Verlängert sich nicht.</string>
     <string name="store_month_pass_stacks">Dein Pass beginnt, wenn dein aktueller Zugang endet.</string>
     <string name="store_buy_month_pass">1 Monat kaufen: %1$s</string>
     <string name="store_vacation_title">Zusätzliche Urlaubstage (kein Abonnement erforderlich)</string>
@@ -429,7 +444,7 @@ An K.o.t.h.-Wettbewerben im Live-Spielmodus nimmt man automatisch teil, sobald m
     <string name="kid_chat_hint">Nur von deinen Eltern freigegebene Spieler sehen deine Nachrichten.</string>
     <string name="notes_title">Notizen</string>
     <string name="notes_has_note">Notizen, enthält eine Notiz</string>
-    <string name="notes_subscribers_only">Halte private Notizen zu diesem Spiel fest, zum Beispiel deinen Plan oder Ideen für spätere Züge. Nur du kannst sie sehen. Notizen sind eine Abonnentenfunktion.</string>
+    <string name="notes_subscribers_only">Halte private Notizen zu diesem Spiel fest, zum Beispiel deinen Plan oder Ideen für spätere Züge. Nur du kannst sie sehen. Notizen sind eine Supporter-Funktion.</string>
     <string name="notes_hint">Dein Plan oder Ideen zu diesem Spiel. Nur du kannst das sehen.</string>
     <string name="notes_save">Speichern</string>
     <string name="notes_saved">Gespeichert</string>
@@ -438,7 +453,7 @@ An K.o.t.h.-Wettbewerben im Live-Spielmodus nimmt man automatisch teil, sobald m
     <string name="notes_read_only">Dein Abo ist abgelaufen. Du kannst diese Notiz lesen, aber nicht ändern.</string>
     <string name="notes_renew_to_edit">Zum Bearbeiten verlängern</string>
     <string name="notes_load_failed">Deine Notiz konnte nicht geladen werden.</string>
-    <string name="notes_save_failed_subscribers">Speichern fehlgeschlagen: Private Notizen sind für Abonnenten. Dein Text ist noch da.</string>
+    <string name="notes_save_failed_subscribers">Speichern fehlgeschlagen: Private Notizen sind für Supporter. Dein Text ist noch da.</string>
     <string name="notes_save_failed">Deine Notiz konnte nicht gespeichert werden. Dein Text ist noch da.</string>
     <string name="notes_too_long">Eine Notiz darf höchstens 2000 Zeichen lang sein.</string>
     <string name="notes_discard_title">Ungespeicherte Änderungen verwerfen?</string>
@@ -492,6 +507,8 @@ An K.o.t.h.-Wettbewerben im Live-Spielmodus nimmt man automatisch teil, sobald m
     <string name="play_without_account">Ohne Konto spielen</string>
     <string name="delete_account">Konto löschen</string>
     <string name="name_effect">Namenseffekt</string>
+    <string name="name_effects_patron">Namenseffekte gehören zu Patron</string>
+    <string name="name_effects_see_patron">Patron ansehen</string>
     <string name="name_effects_anyway">Namenseffekte abspielen, obwohl Animationen auf diesem Gerät ausgeschaltet sind</string>
     <!-- In the order of the server's ids 1 to 7 -->
     <string-array name="name_effects_array">

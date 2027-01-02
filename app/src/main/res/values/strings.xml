@@ -94,7 +94,7 @@
     <string name="leave_hill">Tap and hold to leave this hill</string>
     <string name="join_hill">Tap and hold to join this hill</string>
     <string name="last_game_on">Last game Played on %1$s</string>
-    <string name="level_up_your_game">Level up your game\n\nThe database allows you to search games in the pente.org database by position. This powerful tool enables you to study and analyze games and opponents, practice opening moves, sort the results by most played or highest win percentage, and filter by player name and winner.\nMore features will be added in the future.\n\nThe database is open to subscribers or new players with at least 1 game in their first 2 months only.</string>
+    <string name="level_up_your_game">Level up your game\n\nThe database allows you to search games in the pente.org database by position. This powerful tool enables you to study and analyze games and opponents, practice opening moves, sort the results by most played or highest win percentage, and filter by player name and winner.\nMore features will be added in the future.\n\nThe database is open to Supporters or new players with at least 1 game in their first 2 months only.</string>
     <string name="home">home</string>
     <string name="post_now">Post now!</string>
     <string name="nothing_to_see_here">Nothing to see here. Post an open invitation to get started?</string>
@@ -162,9 +162,9 @@
     <string name="preferences_at_pente_org">Preferences @ pente.org</string>
     <string name="more_prefs_label">More preferences, such as email settings, can be changed at pente.org.</string>
     <string name="change_color">Change name color</string>
-    <string name="subscribers_only">Name color and avatar are subscriber-only features</string>
+    <string name="subscribers_only">Name color and avatar are Supporter features</string>
     <string name="subscribe_pente_org">Subscribe</string>
-    <string name="subscribe_info">Subscribers can accept public invitations without limits, follow as many players as they like, request undo, keep private notes, set a name color and avatar, and search the game database.</string>
+    <string name="subscribe_info">Supporters can accept public invitations without limits, follow as many players as they like, request undo, keep private notes, set a name color and avatar, and search the game database.</string>
     <string name="registered_for_notifications">Your device has been registered for push notifications.</string>
     <string name="is_your_move_against">It\'s your move against %1$s in a game of %2$s.</string>
     <string name="new_message_from">%1$s sent you a new message!%2$s</string>
@@ -238,7 +238,7 @@
     <string name="following">following</string>
     <string name="hold_to_unfollow">press and hold to unfollow</string>
     <string name="follow_player">follow player</string>
-    <string name="limited_followers">non-subscribers can only follow up to 5 players</string>
+    <string name="limited_followers">players who are not Supporters can only follow up to 5 players</string>
     <string name="database_error">database error, please try again later</string>
     <string name="enter_username">enter username</string>
     <string name="follow">follow</string>
@@ -246,7 +246,7 @@
     <string name="broadcast">broadcast</string>
     <string name="to_followers">alert followers</string>
     <string name="to_friends">alert friends</string>
-    <string name="broadcasting_subscribers_only">sending alerts to followers or friends is a subscribers-only feature</string>
+    <string name="broadcasting_subscribers_only">sending alerts to followers or friends is a Supporter feature</string>
     <string name="broadcast_once_per_hour">You can\'t broadcast more than once per hour</string>
     <string name="broadcast_success">broadcast was successful</string>
     <string name="alert_friends_followers">alert friends or followers you want to play a live game of</string>
@@ -254,12 +254,12 @@
 
 
     <string name="public_invitations_limit_reached">Public invitations limit reached</string>
-    <string name="public_invitations_limit_message">You can accept 2 public invitations for every public invitation you post. To post one, leave the opponent field blank.\n\nSubscribers are not limited.</string>
+    <string name="public_invitations_limit_message">You can accept 2 public invitations for every public invitation you post. To post one, leave the opponent field blank.\n\nSupporters are not limited.</string>
 
 
     <string name="show_tb_only">Show only turn-based</string>
     <string name="feature_not_available">Feature not available</string>
-    <string name="undo_subscribers_only">Requesting undo is a subscriber feature.</string>
+    <string name="undo_subscribers_only">Requesting undo is a Supporter feature.</string>
 
     <string name="hide_from_public">hide game from public view</string>
     <string name="unhide_from_public">unhide game from public view</string>
@@ -652,23 +652,40 @@
     <string name="billing_no_valid_purchase">No valid purchase to restore.</string>
     <string name="billing_nothing_to_restore">No purchases to restore.</string>
     <string name="billing_already_owned">This Google account already owns this item. It may be linked to another pente.org account. Use Restore purchases.</string>
+    <string name="billing_plan_changed">Your change is saved.</string>
+    <string name="billing_plan_other_account">The subscription on this Google account belongs to another pente.org account. If it is yours, use Restore purchases in the settings.</string>
+    <string name="billing_plan_other_google">Your subscription was bought with another Google account. Switch to that account in Google Play, or use Manage subscription.</string>
     <string name="billing_unavailable">Google Play purchases are not available on this device.</string>
     <string name="billing_error">The purchase could not be completed. Please try again later.</string>
     <string name="store_loading">Loading…</string>
     <string name="store_load_failed">Could not load your pente.org account. Check your connection and try again.</string>
     <string name="store_products_unavailable">Purchases are not available right now. Please try again later.</string>
     <string name="store_subscribed_until">Subscribed until %1$s</string>
-    <string name="store_yearly_title">1 year subscription</string>
+    <string name="tier_supporter" translatable="false">Supporter</string>
+    <string name="tier_patron" translatable="false">Patron</string>
     <string name="store_benefits">• accept public invitations without limits\n• follow as many players as you like\n• request undo in turn-based games\n• keep private notes on your games\n• hide your games from public view\n• alert friends and followers when you want to play live\n• set your name color and avatar\n• search the game database</string>
+    <string name="store_benefits_patron">Everything in Supporter, plus:\n• an animated name</string>
     <string name="store_price_per_year">%1$s / year</string>
     <string name="store_buy_yearly">Subscribe</string>
     <string name="store_yearly_overlap">You already have access until the date above. A new subscription starts now and runs alongside your current access; it is not added on after it.</string>
-    <string name="store_yearly_owned">You already have this subscription. Use \"Manage subscription\" below to change or cancel it.</string>
+    <string name="store_plan_renews">Your plan, renews on %1$s</string>
+    <string name="store_plan_until">Your plan until %1$s</string>
+    <string name="store_plan_starts">Starts on %1$s</string>
+    <string name="store_plan_fix_payment">Fix the payment in Google Play.</string>
+    <string name="store_plan_paused">Your plan is paused. Resume it in Google Play.</string>
+    <string name="store_plan_app_store">You subscribe through the App Store. Change it there.</string>
+    <string name="store_plan_elsewhere">You subscribe through another store. Change it there.</string>
+    <string name="store_move_up">Move up to %1$s</string>
+    <string name="store_move_up_note">%1$s starts now. Google charges the yearly price and adds the unused value of %2$s as extra time.</string>
+    <string name="store_move_down">Move down at renewal</string>
+    <string name="store_move_down_note">You keep %1$s until %2$s. Then %3$s starts.</string>
+    <string name="store_stay">Stay on %1$s</string>
+    <string name="store_current_plan">your current plan</string>
     <string name="store_auto_renew_disclosure">(This subscription renews automatically every year at the same price until you cancel it. Payment is charged to your Google Play account. You can cancel at any time with \"Manage subscription\"; you keep access until the end of the year you paid for.)</string>
     <string name="store_manage_subscription">Manage subscription</string>
     <string name="store_eula">Terms of use (EULA)</string>
     <string name="store_month_pass_title">1 month pass</string>
-    <string name="store_month_pass_desc">31 days of all subscriber features. Does not renew.</string>
+    <string name="store_month_pass_desc">31 days of Supporter features. Does not renew.</string>
     <string name="store_month_pass_stacks">Your pass starts when your current access ends.</string>
     <string name="store_buy_month_pass">Buy 1 month: %1$s</string>
     <string name="store_vacation_title">Extra vacation days (no subscription required)</string>
@@ -730,7 +747,7 @@
     <string name="kid_chat_hint">Only players your parent approved will see your messages.</string>
     <string name="notes_title">Notes</string>
     <string name="notes_has_note">Notes, has a note</string>
-    <string name="notes_subscribers_only">Keep private notes on this game, such as your plan or ideas for later moves. Only you can see them. Notes are a subscriber feature.</string>
+    <string name="notes_subscribers_only">Keep private notes on this game, such as your plan or ideas for later moves. Only you can see them. Notes are a Supporter feature.</string>
     <string name="notes_hint">Your plan or ideas for this game. Only you can see this.</string>
     <string name="notes_save">Save</string>
     <string name="notes_saved">Saved</string>
@@ -739,7 +756,7 @@
     <string name="notes_read_only">Your subscription has ended. You can read this note but not change it.</string>
     <string name="notes_renew_to_edit">Renew to edit</string>
     <string name="notes_load_failed">Could not load your note.</string>
-    <string name="notes_save_failed_subscribers">Could not save: private notes are for subscribers. Your text is still here.</string>
+    <string name="notes_save_failed_subscribers">Could not save: private notes are for Supporters. Your text is still here.</string>
     <string name="notes_save_failed">Could not save your note. Your text is still here.</string>
     <string name="notes_too_long">A note can be at most 2000 characters.</string>
     <string name="notes_discard_title">Discard unsaved changes?</string>
@@ -793,6 +810,8 @@
     <string name="play_without_account">Play without account</string>
     <string name="delete_account">Delete account</string>
     <string name="name_effect">Name effect</string>
+    <string name="name_effects_patron">Name effects come with Patron</string>
+    <string name="name_effects_see_patron">See Patron</string>
     <string name="name_effects_anyway">Play name effects even though this device has animations turned off</string>
     <!-- In the order of the server's ids 1 to 7 -->
     <string-array name="name_effects_array">

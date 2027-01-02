@@ -52,9 +52,12 @@ public class PentePlayer implements Parcelable {
      * non-kid (logged out, login screen, or status not loaded yet) is treated as a kid.
      */
     public static boolean shouldTreatAsKid() {
-        boolean loggedIn = mPlayerName != null && !mPlayerName.isEmpty()
+        return LinkPolicy.shouldTreatAsKid(isLoggedIn(), kidStatusKnown, isKid());
+    }
+
+    public static boolean isLoggedIn() {
+        return mPlayerName != null && !mPlayerName.isEmpty()
                 && mPassword != null && !mPassword.isEmpty();
-        return LinkPolicy.shouldTreatAsKid(loggedIn, kidStatusKnown, isKid());
     }
     public static Boolean dbAccess = false;
     private List<Game> mInvitations;
