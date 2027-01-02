@@ -350,6 +350,9 @@ An K.o.t.h.-Wettbewerben im Live-Spielmodus nimmt man automatisch teil, sobald m
     <string name="billing_no_valid_purchase">Kein gültiger Kauf zum Wiederherstellen.</string>
     <string name="billing_nothing_to_restore">Keine Käufe zum Wiederherstellen.</string>
     <string name="billing_already_owned">Dieses Google-Konto besitzt diesen Artikel bereits. Er ist möglicherweise mit einem anderen pente.org-Konto verknüpft. Verwende „Käufe wiederherstellen“.</string>
+    <string name="billing_plan_changed">Deine Änderung ist gespeichert.</string>
+    <string name="billing_plan_other_account">Das Abonnement dieses Google-Kontos gehört zu einem anderen pente.org-Konto. Wenn es deines ist, verwende „Käufe wiederherstellen“ in den Einstellungen.</string>
+    <string name="billing_plan_other_google">Dein Abonnement wurde mit einem anderen Google-Konto gekauft. Wechsle in Google Play zu diesem Konto oder verwende „Abo verwalten“.</string>
     <string name="billing_unavailable">Google Play-Käufe sind auf diesem Gerät nicht verfügbar.</string>
     <string name="billing_error">Der Kauf konnte nicht abgeschlossen werden. Bitte versuche es später erneut.</string>
     <string name="store_loading">Wird geladen…</string>

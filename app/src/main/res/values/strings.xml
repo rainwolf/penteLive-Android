@@ -652,6 +652,9 @@
     <string name="billing_no_valid_purchase">No valid purchase to restore.</string>
     <string name="billing_nothing_to_restore">No purchases to restore.</string>
     <string name="billing_already_owned">This Google account already owns this item. It may be linked to another pente.org account. Use Restore purchases.</string>
+    <string name="billing_plan_changed">Your change is saved.</string>
+    <string name="billing_plan_other_account">The subscription on this Google account belongs to another pente.org account. If it is yours, use Restore purchases in the settings.</string>
+    <string name="billing_plan_other_google">Your subscription was bought with another Google account. Switch to that account in Google Play, or use Manage subscription.</string>
     <string name="billing_unavailable">Google Play purchases are not available on this device.</string>
     <string name="billing_error">The purchase could not be completed. Please try again later.</string>
     <string name="store_loading">Loading…</string>
