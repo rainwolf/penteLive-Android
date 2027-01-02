@@ -17,6 +17,7 @@ import java.util.List;
 public class StoreCardsTest {
 
     private static final long NOW = 1_760_000_000_000L;
+    private static final long DAY = 24L * 60 * 60 * 1000;
     private static final List<String> BOTH = Arrays.asList("yearly_subscription", "tier2_yearly");
     private static final List<String> NO_TIERS = Collections.emptyList();
 
@@ -71,6 +72,23 @@ public class StoreCardsTest {
         StoreCards cards = StoreCards.of(new StoreInfo("1.a", true, NOW, BOTH, null, null), NOW);
         assertFalse(cards.showSubscribedUntil);
         assertFalse(cards.showMonthPassStacksNote);
+    }
+
+    private static StoreCards cardsUntil(long subscribedUntil, StoreInfo.Subscription sub) {
+        return StoreCards.of(new StoreInfo("1.a", true, subscribedUntil, BOTH, sub, null), NOW);
+    }
+
+    /** The server's year ends a day or two after the store's own; the plan's card already names that end. */
+    @Test
+    public void untilHiddenWhenThePlanIsTheOnlyPaidTime() {
+        StoreInfo.Subscription plan = sub(ACTIVE, false, null);
+        assertFalse(cardsUntil(plan.expires + 2 * DAY, plan).showSubscribedUntil);
+        assertFalse(cardsUntil(plan.expires + 3 * DAY, plan).showSubscribedUntil);
+        assertTrue(cardsUntil(plan.expires + 3 * DAY + 1, plan).showSubscribedUntil);
+        assertTrue(cardsUntil(plan.expires + 30 * DAY, plan).showSubscribedUntil);
+        assertTrue(cardsUntil(NOW + 2 * DAY, null).showSubscribedUntil);
+        // the month pass still starts after the plan
+        assertTrue(cardsUntil(plan.expires + 2 * DAY, plan).showMonthPassStacksNote);
     }
 
     @Test
